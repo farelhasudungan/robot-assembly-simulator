@@ -1,0 +1,252 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f50cb263b25c7f3409a85cf496b40d8d, type: 3}
+  m_Name: AssemblySteps
+  m_EditorClassIdentifier: Assembly-CSharp::AssemblySteps
+  steps:
+  - partId: Base
+    displayName: Base
+    nodePath: Base
+    parentNodePath: 
+    prerequisitePartIds: []
+    targetLocalPosition: {x: 0, y: 0, z: 0}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: RotationPitch
+    displayName: Rotation Pitch
+    nodePath: Base/ShoulderPan
+    parentNodePath: Base
+    prerequisitePartIds:
+    - Base
+    targetLocalPosition: {x: 0.0388353, y: 0.0624, z: 0.00000000897657}
+    targetLocalRotation: {x: 0.0000011483816, y: -0.0000011801118, z: 1, w: 1.3264141e-12}
+    jointName: shoulder_pan
+    jointAxis: {x: 0, y: 1, z: -0}
+    jointMinAngle: -109.99988
+    jointMaxAngle: 109.99988
+  - partId: UpperArm
+    displayName: Upper Arm
+    nodePath: Base/ShoulderPan/ShoulderLift
+    parentNodePath: Base/ShoulderPan
+    prerequisitePartIds:
+    - RotationPitch
+    - Base
+    targetLocalPosition: {x: -0.030399196, y: -0.054199994, z: 0.018277796}
+    targetLocalRotation: {x: -0.49999994, y: -0.5000019, z: 0.5, w: 0.4999982}
+    jointName: shoulder_lift
+    jointAxis: {x: 0, y: 1, z: -0}
+    jointMinAngle: -100.000046
+    jointMaxAngle: 100.000046
+  - partId: UnderArm
+    displayName: Under Arm
+    nodePath: Base/ShoulderPan/ShoulderLift/Elbow
+    parentNodePath: Base/ShoulderPan/ShoulderLift
+    prerequisitePartIds:
+    - UpperArm
+    - RotationPitch
+    - Base
+    targetLocalPosition: {x: -0.112569995, y: 0.000000005927936, z: 0.028000016}
+    targetLocalRotation: {x: -0.0000000056842815, y: 0.7071081, z: -0.000000015389144, w: 0.70710546}
+    jointName: elbow_flex
+    jointAxis: {x: 0, y: 1, z: -0}
+    jointMinAngle: -96.82987
+    jointMaxAngle: 96.82987
+  - partId: WristRollPitch
+    displayName: Wrist Roll Pitch
+    nodePath: Base/ShoulderPan/ShoulderLift/Elbow/Wrist
+    parentNodePath: Base/ShoulderPan/ShoulderLift/Elbow
+    prerequisitePartIds:
+    - UnderArm
+    - UpperArm
+    - RotationPitch
+    - Base
+    targetLocalPosition: {x: -0.13490002, y: -6.8033995e-10, z: -0.0051999926}
+    targetLocalRotation: {x: 0.0000000056842815, y: -0.7071081, z: 0.000000015389144, w: 0.70710546}
+    jointName: wrist_flex
+    jointAxis: {x: 0, y: 1, z: -0}
+    jointMinAngle: -94.99984
+    jointMaxAngle: 94.99984
+  - partId: WristRollFollower
+    displayName: Wrist Roll Follower
+    nodePath: Base/ShoulderPan/ShoulderLift/Elbow/Wrist/WristRoll
+    parentNodePath: Base/ShoulderPan/ShoulderLift/Elbow/Wrist
+    prerequisitePartIds:
+    - WristRollPitch
+    - UnderArm
+    - UpperArm
+    - RotationPitch
+    - Base
+    targetLocalPosition: {x: 0.0000000047747237, y: 0.018100005, z: 0.061099987}
+    targetLocalRotation: {x: -0.017208327, y: 0.706896, z: -0.7068987, w: 0.017209886}
+    jointName: wrist_roll
+    jointAxis: {x: 0, y: 1, z: -0}
+    jointMinAngle: -157.21103
+    jointMaxAngle: 162.78934
+  - partId: MovingJaw
+    displayName: Moving Jaw
+    nodePath: Base/ShoulderPan/ShoulderLift/Elbow/Wrist/WristRoll/Gripper/MovingJaw
+    parentNodePath: Base/ShoulderPan/ShoulderLift/Elbow/Wrist/WristRoll/Gripper
+    prerequisitePartIds:
+    - WristRollFollower
+    - WristRollPitch
+    - UnderArm
+    - UpperArm
+    - RotationPitch
+    - Base
+    targetLocalPosition: {x: -0.028100189, y: -0.074727364, z: -0.01901812}
+    targetLocalRotation: {x: 0.0000008637218, y: 0.70710814, z: 0.7071055, w: 0.00000086548107}
+    jointName: gripper
+    jointAxis: {x: 0, y: 1, z: -0}
+    jointMinAngle: -10.000004
+    jointMaxAngle: 100.000046
+  - partId: ServoGripper
+    displayName: Servo Gripper
+    nodePath: Base/ShoulderPan/ShoulderLift/Elbow/Wrist/WristRoll/Part_ServoGripper
+    parentNodePath: Base/ShoulderPan/ShoulderLift/Elbow/Wrist/WristRoll
+    prerequisitePartIds:
+    - WristRollFollower
+    - WristRollPitch
+    - UnderArm
+    - UpperArm
+    - RotationPitch
+    - Base
+    targetLocalPosition: {x: 0, y: 0, z: 0}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: ServoWristRoll
+    displayName: Servo Wrist Roll
+    nodePath: Base/ShoulderPan/ShoulderLift/Elbow/Wrist/Part_ServoWristRoll
+    parentNodePath: Base/ShoulderPan/ShoulderLift/Elbow/Wrist
+    prerequisitePartIds:
+    - WristRollPitch
+    - UnderArm
+    - UpperArm
+    - RotationPitch
+    - Base
+    targetLocalPosition: {x: 0, y: 0, z: 0}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: MotorHolderWrist
+    displayName: Motor Holder Wrist
+    nodePath: Base/ShoulderPan/ShoulderLift/Elbow/Part_MotorHolderWrist
+    parentNodePath: Base/ShoulderPan/ShoulderLift/Elbow
+    prerequisitePartIds:
+    - UnderArm
+    - UpperArm
+    - RotationPitch
+    - Base
+    targetLocalPosition: {x: 0, y: 0, z: 0}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: ServoWrist
+    displayName: Servo Wrist
+    nodePath: Base/ShoulderPan/ShoulderLift/Elbow/Part_ServoWrist
+    parentNodePath: Base/ShoulderPan/ShoulderLift/Elbow
+    prerequisitePartIds:
+    - UnderArm
+    - UpperArm
+    - RotationPitch
+    - Base
+    targetLocalPosition: {x: 0, y: 0, z: 0}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: ServoElbow
+    displayName: Servo Elbow
+    nodePath: Base/ShoulderPan/ShoulderLift/Part_ServoElbow
+    parentNodePath: Base/ShoulderPan/ShoulderLift
+    prerequisitePartIds:
+    - UpperArm
+    - RotationPitch
+    - Base
+    targetLocalPosition: {x: 0, y: 0, z: 0}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: MotorHolderBase
+    displayName: Motor Holder Base
+    nodePath: Base/ShoulderPan/Part_MotorHolderBase
+    parentNodePath: Base/ShoulderPan
+    prerequisitePartIds:
+    - RotationPitch
+    - Base
+    targetLocalPosition: {x: 0, y: 0, z: 0}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: ServoShoulderLift
+    displayName: Servo Shoulder Lift
+    nodePath: Base/ShoulderPan/Part_ServoShoulderLift
+    parentNodePath: Base/ShoulderPan
+    prerequisitePartIds:
+    - RotationPitch
+    - Base
+    targetLocalPosition: {x: 0, y: 0, z: 0}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: BaseMotorHolder
+    displayName: Base Motor Holder
+    nodePath: Base/Part_BaseMotorHolder
+    parentNodePath: Base
+    prerequisitePartIds:
+    - Base
+    targetLocalPosition: {x: 0, y: 0, z: 0}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: WaveShareMountingPlate
+    displayName: Wave Share Mounting Plate
+    nodePath: Base/Part_WaveShareMountingPlate
+    parentNodePath: Base
+    prerequisitePartIds:
+    - Base
+    targetLocalPosition: {x: 0, y: 0, z: 0}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: ServoBase
+    displayName: Servo Base
+    nodePath: Base/Part_ServoBase
+    parentNodePath: Base
+    prerequisitePartIds:
+    - Base
+    targetLocalPosition: {x: 0, y: 0, z: 0}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
