@@ -1,0 +1,310 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Style src="WorkshopTheme.uss" />
+
+    <ui:VisualElement name="workshop-root" class="workshop-root" picking-mode="Ignore">
+
+        <!-- ==================== TITLE SCREEN ==================== -->
+        <ui:VisualElement name="title-screen" class="title-screen">
+            <ui:VisualElement class="title-top-row" picking-mode="Ignore">
+                <ui:VisualElement class="title-badge" picking-mode="Ignore">
+                    <ui:VisualElement class="icon icon-sun" />
+                    <ui:Label text="DAY 1  ·  BIRTHDAY AFTERNOON" class="title-badge-text" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="title-center-column">
+                <ui:VisualElement class="title-card">
+                    <ui:Label text="SUNLIT MAKER'S BASEMENT" class="title-kicker" />
+                    <ui:Label text="ROBOT WORKSHOP" class="title-main" />
+                    <ui:Label text="Craft, calibrate, and program your starter SO-101 robot arm from your family basement." class="title-subtitle" />
+
+                    <ui:VisualElement class="title-menu-stack">
+                        <ui:Button name="btn-title-play" class="btn btn-primary title-btn">
+                            <ui:VisualElement class="icon icon-wrench btn-icon" />
+                            <ui:Label text="Play Workshop" />
+                        </ui:Button>
+                        <ui:Button name="btn-title-continue" class="btn title-btn">
+                            <ui:VisualElement class="icon icon-checklist btn-icon" />
+                            <ui:Label text="Continue" />
+                            <ui:Label name="lbl-continue-tag" text="NO SAVE YET" class="title-continue-tag" />
+                        </ui:Button>
+                        <ui:Button name="btn-title-settings" class="btn title-btn">
+                            <ui:VisualElement class="icon icon-gear btn-icon" />
+                            <ui:Label text="Settings" />
+                        </ui:Button>
+                        <ui:Button name="btn-title-quit" class="btn title-btn title-btn-last">
+                            <ui:Label text="Quit" />
+                        </ui:Button>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement class="title-bottom-row" picking-mode="Ignore">
+                <ui:VisualElement name="title-prompt-pill" class="title-prompt-pill" picking-mode="Ignore">
+                    <ui:Label text="PRESS ENTER OR CLICK PLAY TO BEGIN" class="title-prompt-text" />
+                </ui:VisualElement>
+                <ui:Label text="SO-101 FOLLOWER  ·  v0.2" class="title-version" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ==================== GAMEPLAY HUD ==================== -->
+        <ui:VisualElement name="hud-layer" class="hud-layer hidden" picking-mode="Ignore">
+
+            <!-- Top-Left Cozy Status Pill -->
+            <ui:VisualElement name="status-bar" class="status-bar" picking-mode="Ignore">
+                <ui:VisualElement class="status-segment" picking-mode="Ignore">
+                    <ui:VisualElement class="icon icon-sun" />
+                    <ui:Label name="hud-day" text="Day 1" class="status-value" />
+                    <ui:Label name="hud-day-tag" text="Birthday" class="status-sub" />
+                </ui:VisualElement>
+                <ui:VisualElement class="status-sep" picking-mode="Ignore" />
+                <ui:VisualElement class="status-segment" picking-mode="Ignore">
+                    <ui:VisualElement class="icon icon-clock" />
+                    <ui:Label name="hud-clock" text="2:30 PM" class="status-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="status-sep" picking-mode="Ignore" />
+                <ui:VisualElement class="status-segment" picking-mode="Ignore">
+                    <ui:VisualElement class="icon icon-coin" />
+                    <ui:Label name="hud-money" text="$120" class="status-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="status-sep" picking-mode="Ignore" />
+                <ui:VisualElement class="status-segment status-segment-last" picking-mode="Ignore">
+                    <ui:VisualElement class="icon icon-bolt" />
+                    <ui:VisualElement class="energy-track" picking-mode="Ignore">
+                        <ui:VisualElement name="hud-energy-fill" class="energy-fill" />
+                    </ui:VisualElement>
+                    <ui:Label name="hud-energy-pct" text="100%" class="status-sub" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Top-Right Clean Key Hints & Compact Step Strip -->
+            <ui:VisualElement name="top-right-stack" class="top-right-stack" picking-mode="Ignore">
+                <ui:VisualElement class="quick-chips-row" picking-mode="Ignore">
+                    <ui:Button name="chip-blueprint" class="quick-chip hidden">
+                        <ui:Label text="[B]" class="quick-chip-key" picking-mode="Ignore" />
+                        <ui:Label text="Blueprint" class="quick-chip-label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="chip-pause" class="quick-chip">
+                        <ui:Label text="[ESC]" class="quick-chip-key" picking-mode="Ignore" />
+                        <ui:Label text="Menu" class="quick-chip-label" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+
+                <!-- Slim Compact Current-Step Card (shown while assembly is active & drawer is collapsed) -->
+                <ui:VisualElement name="step-mini-card" class="step-mini-card hidden" picking-mode="Ignore">
+                    <ui:VisualElement class="step-mini-header" picking-mode="Ignore">
+                        <ui:Label name="mini-robot-name" text="SO-101" class="step-mini-robot" />
+                        <ui:Label name="mini-progress-count" text="0 / 17" class="step-mini-count" />
+                    </ui:VisualElement>
+                    <ui:Label name="mini-next-step" text="Next: Base" class="step-mini-next" />
+                    <ui:VisualElement class="progress-track" picking-mode="Ignore">
+                        <ui:VisualElement name="mini-progress-fill" class="progress-fill" />
+                    </ui:VisualElement>
+                    <ui:Label name="mini-hint-label" text="[H] Hint  ·  [B] Steps" class="step-mini-hint" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Simplified Minimal Blueprint Drawer -->
+            <ui:VisualElement name="blueprint-drawer" class="blueprint-drawer hidden">
+                <ui:VisualElement class="drawer-header">
+                    <ui:VisualElement class="drawer-title-group">
+                        <ui:VisualElement class="icon icon-sm icon-checklist" />
+                        <ui:Label name="drawer-robot-title" text="SO-101" class="drawer-title" />
+                        <ui:Label name="drawer-progress-count" text="0 / 17" class="step-mini-count" />
+                    </ui:VisualElement>
+                    <ui:Button name="btn-close-drawer" text="Hide [B]" class="btn btn-ghost btn-no-shrink" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="progress-track">
+                    <ui:VisualElement name="drawer-progress-fill" class="progress-fill" />
+                </ui:VisualElement>
+
+                <ui:ScrollView name="blueprint-step-list" class="blueprint-scroll" />
+
+                <ui:VisualElement class="drawer-btn-row">
+                    <ui:Button name="btn-hint" class="btn btn-primary btn-compact drawer-action-btn">
+                        <ui:VisualElement class="icon icon-sm icon-lightbulb btn-icon" />
+                        <ui:Label text="Hint [H]" />
+                    </ui:Button>
+                    <ui:Button name="btn-undo" class="btn btn-compact drawer-action-btn">
+                        <ui:VisualElement class="icon icon-sm icon-undo btn-icon" />
+                        <ui:Label text="Undo" />
+                    </ui:Button>
+                    <ui:Button name="btn-reset" text="Reset" class="btn btn-danger-outline btn-compact drawer-action-btn drawer-action-btn-last" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Collapsible Joint Test Drawer (shown when 17/17 complete) -->
+            <ui:VisualElement name="joint-drawer" class="joint-drawer hidden">
+                <ui:VisualElement class="drawer-header">
+                    <ui:VisualElement class="drawer-title-group">
+                        <ui:VisualElement class="icon icon-sliders" />
+                        <ui:Label text="Joint Test Bench" class="drawer-title" />
+                    </ui:VisualElement>
+                    <ui:Button name="btn-toggle-joints" text="Hide" class="btn btn-compact" />
+                </ui:VisualElement>
+
+                <ui:VisualElement name="joint-body">
+                    <ui:VisualElement class="joint-complete-banner">
+                        <ui:VisualElement class="icon icon-check" />
+                        <ui:Label name="lbl-complete-status" text="SO-101 Assembly Complete!" class="joint-complete-text" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement name="joint-sliders-container" />
+
+                    <ui:VisualElement class="joint-footer">
+                        <ui:Button name="btn-zero-pose" text="Zero Pose" class="btn btn-primary btn-compact" />
+                        <ui:Label text="Press Tab to move cursor" class="step-mini-hint" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Center Pure Minimal Crosshair Dot -->
+            <ui:VisualElement class="crosshair-wrap" picking-mode="Ignore">
+                <ui:VisualElement name="crosshair-dot" class="crosshair-dot" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <!-- Bottom-Right Simple Borderless Context Prompt (no box or background) -->
+            <ui:VisualElement name="context-prompt" class="context-prompt hidden" picking-mode="Ignore">
+                <ui:Label name="context-prompt-key" text="[F]" class="context-prompt-key" picking-mode="Ignore" />
+                <ui:Label name="context-prompt-text" text="Start Assembly" class="context-prompt-text" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <!-- Bottom-Center Minimal Toast Notification -->
+            <ui:VisualElement class="toast-anchor" picking-mode="Ignore">
+                <ui:VisualElement name="toast-pill" class="toast-pill hidden" picking-mode="Ignore">
+                    <ui:VisualElement class="toast-dot" picking-mode="Ignore" />
+                    <ui:Label name="toast-text" text="" class="toast-text" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ==================== ROBOT CATALOG MODAL ==================== -->
+        <ui:VisualElement name="catalog-modal" class="modal-scrim hidden">
+            <ui:VisualElement class="paper-card catalog-card">
+                <ui:VisualElement class="modal-header">
+                    <ui:VisualElement class="modal-title-group">
+                        <ui:VisualElement class="icon icon-lg icon-robot" />
+                        <ui:Label name="catalog-title" text="Workbench Catalog" class="modal-title" />
+                    </ui:VisualElement>
+                    <ui:Label text="ESC TO CLOSE" class="caption-upper" />
+                </ui:VisualElement>
+                <ui:Label text="Select a robot kit to unpack onto your assembly cutting mat." class="modal-subtitle" />
+
+                <ui:VisualElement name="catalog-list" class="catalog-list" />
+
+                <ui:VisualElement class="catalog-tip-box">
+                    <ui:VisualElement class="icon icon-lightbulb" />
+                    <ui:Label text="Tip: Pick parts from the Parts Bench on your left, rotate with Q / E, and press H anytime to highlight the next piece." class="catalog-tip-text" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="divider" />
+                <ui:VisualElement class="modal-footer-row">
+                    <ui:Button name="btn-catalog-clear" text="Clear Workbench" class="btn btn-danger-outline" />
+                    <ui:Button name="btn-catalog-close" text="Close" class="btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ==================== PAUSE MENU MODAL ==================== -->
+        <ui:VisualElement name="pause-modal" class="modal-scrim hidden">
+            <ui:VisualElement class="paper-card pause-card">
+                <ui:VisualElement class="modal-header">
+                    <ui:VisualElement class="modal-title-group">
+                        <ui:VisualElement class="icon icon-lg icon-gear" />
+                        <ui:Label text="Workshop Paused" class="modal-title" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="pause-status" text="Day 1 · Sunlit Maker's Basement" class="modal-subtitle" />
+
+                <ui:VisualElement class="pause-stack">
+                    <ui:Button name="btn-pause-resume" text="Resume Workshop" class="btn btn-primary pause-btn" />
+                    <ui:Button name="btn-pause-settings" text="Settings" class="btn pause-btn" />
+                    <ui:Button name="btn-pause-restart" text="Restart Assembly" class="btn pause-btn" />
+                    <ui:Button name="btn-pause-title" text="Return to Title" class="btn pause-btn" />
+                    <ui:Button name="btn-pause-quit" text="Quit Game" class="btn btn-danger-outline pause-btn pause-btn-last" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ==================== SETTINGS MODAL ==================== -->
+        <ui:VisualElement name="settings-modal" class="modal-scrim hidden">
+            <ui:VisualElement class="paper-card settings-card">
+                <ui:VisualElement class="modal-header">
+                    <ui:VisualElement class="modal-title-group">
+                        <ui:VisualElement class="icon icon-lg icon-sliders" />
+                        <ui:Label text="Workshop Settings" class="modal-title" />
+                    </ui:VisualElement>
+                    <ui:Label text="SAVED AUTOMATICALLY" class="caption-upper" />
+                </ui:VisualElement>
+                <ui:Label text="Tune camera feel, audio levels, and assembly workbench helpers." class="modal-subtitle" />
+
+                <ui:VisualElement class="settings-columns">
+                    <!-- Column 1: Camera & Audio -->
+                    <ui:VisualElement class="settings-col">
+                        <ui:Label text="CONTROLS &amp; CAMERA" class="settings-section-title" />
+
+                        <ui:VisualElement class="setting-row">
+                            <ui:VisualElement class="setting-header">
+                                <ui:Label text="Mouse Sensitivity" class="setting-label" />
+                                <ui:Label name="lbl-sens-val" text="0.12" class="setting-value" />
+                            </ui:VisualElement>
+                            <ui:Slider name="sld-sensitivity" low-value="0.04" high-value="0.32" value="0.12" class="workshop-slider" />
+                        </ui:VisualElement>
+
+                        <ui:VisualElement class="setting-row">
+                            <ui:Toggle name="tgl-invert-y" label="Invert Vertical Look" class="workshop-toggle" />
+                        </ui:VisualElement>
+
+                        <ui:VisualElement class="divider" />
+                        <ui:Label text="AUDIO MIXER" class="settings-section-title" />
+
+                        <ui:VisualElement class="setting-row">
+                            <ui:VisualElement class="setting-header">
+                                <ui:Label text="Music Volume" class="setting-label" />
+                                <ui:Label name="lbl-music-val" text="80%" class="setting-value" />
+                            </ui:VisualElement>
+                            <ui:Slider name="sld-music" low-value="0" high-value="1" value="0.8" class="workshop-slider" />
+                        </ui:VisualElement>
+
+                        <ui:VisualElement class="setting-row setting-row-last">
+                            <ui:VisualElement class="setting-header">
+                                <ui:Label text="SFX Volume" class="setting-label" />
+                                <ui:Label name="lbl-sfx-val" text="90%" class="setting-value" />
+                            </ui:VisualElement>
+                            <ui:Slider name="sld-sfx" low-value="0" high-value="1" value="0.9" class="workshop-slider" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <!-- Column 2: Workbench Helpers -->
+                    <ui:VisualElement class="settings-col">
+                        <ui:Label text="ASSEMBLY BENCH" class="settings-section-title" />
+
+                        <ui:VisualElement class="setting-row">
+                            <ui:Toggle name="tgl-settings-assist" label="Snap Orientation Assist" class="workshop-toggle" />
+                            <ui:Label text="Accepts parts at any yaw angle when close enough to their target socket." class="setting-help" />
+                        </ui:VisualElement>
+
+                        <ui:VisualElement class="setting-row">
+                            <ui:Toggle name="tgl-settings-guided" label="Guided Blueprint Ghost" value="true" class="workshop-toggle" />
+                            <ui:Label text="Shows a translucent green/red target silhouette on the arm while holding a part." class="setting-help" />
+                        </ui:VisualElement>
+
+                        <ui:VisualElement class="divider" />
+                        <ui:Label text="SHORTCUTS" class="settings-section-title" />
+                        <ui:Label text="WASD + Shift: Walk / Run&#10;Space: Jump  ·  C: Crouch&#10;RMB / Wheel: Inspect Zoom&#10;LMB: Pick Up &amp; Snap Part&#10;Q / E: Rotate Held Part 15°&#10;F: Workbench  ·  B/Tab: Blueprint  ·  H: Hint" class="setting-help" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="modal-footer-row">
+                    <ui:Button name="btn-settings-defaults" text="Reset Defaults" class="btn" />
+                    <ui:Button name="btn-settings-back" text="Done" class="btn btn-primary" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ==================== 0.3s PALETTE FADE VEIL ==================== -->
+        <ui:VisualElement name="fade-overlay" class="fade-overlay" picking-mode="Ignore" />
+
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,42 @@
+{
+  "project": "Robot Part Assembly and Simulator — Sunlit Maker's Basement",
+  "engine": "Unity 6000.3.28f1 (URP 17.3.0)",
+  "art_direction": "Warm, sunlit indie diorama workshop: beveled matte wood & plaster, brushed steel & brass accents, single-source WorkshopPalette, soft golden daylight & cozy lamp bounce.",
+  "source": {
+    "kind": "authored_procedural_dcc",
+    "tool": "Blender 5.3.0 (bmesh via MCP for Blender)",
+    "license": "Project original (CC0 / self-authored)"
+  },
+  "models": [
+    { "id": "SM_ArchitectDeskLamp", "path": "Assets/Workshop/Models/SM_ArchitectDeskLamp.fbx", "faces": 1776, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_PendantLamp", "path": "Assets/Workshop/Models/SM_PendantLamp.fbx", "faces": 940, "pivot": "top_ceiling_anchor", "collision": "none", "status": "approved" },
+    { "id": "SM_OfficeChair", "path": "Assets/Workshop/Models/SM_OfficeChair.fbx", "faces": 1196, "pivot": "bottom_center", "collision": "box_proxy", "status": "approved" },
+    { "id": "SM_RetroPCSet", "path": "Assets/Workshop/Models/SM_RetroPCSet.fbx", "faces": 1898, "pivot": "bottom_center", "collision": "desk_proxy", "status": "approved" },
+    { "id": "SM_Printer3D", "path": "Assets/Workshop/Models/SM_Printer3D.fbx", "faces": 1652, "pivot": "bottom_center", "collision": "cabinet_proxy", "status": "approved" },
+    { "id": "SM_RetroMiniFridge", "path": "Assets/Workshop/Models/SM_RetroMiniFridge.fbx", "faces": 918, "pivot": "bottom_center", "collision": "box_proxy", "status": "approved" },
+    { "id": "SM_SolderingStation", "path": "Assets/Workshop/Models/SM_SolderingStation.fbx", "faces": 476, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_WorkbenchVise", "path": "Assets/Workshop/Models/SM_WorkbenchVise.fbx", "faces": 516, "pivot": "back_mount", "collision": "none", "status": "approved" },
+    { "id": "SM_GooseneckKettle", "path": "Assets/Workshop/Models/SM_GooseneckKettle.fbx", "faces": 820, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_SaucepanSet", "path": "Assets/Workshop/Models/SM_SaucepanSet.fbx", "faces": 858, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_PottedPlant", "path": "Assets/Workshop/Models/SM_PottedPlant.fbx", "faces": 916, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_CeramicMug", "path": "Assets/Workshop/Models/SM_CeramicMug.fbx", "faces": 418, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_MetalToolbox", "path": "Assets/Workshop/Models/SM_MetalToolbox.fbx", "faces": 300, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_BirthdayGiftBox", "path": "Assets/Workshop/Models/SM_BirthdayGiftBox.fbx", "faces": 544, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_FilamentSpool", "path": "Assets/Workshop/Models/SM_FilamentSpool.fbx", "faces": 1032, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_WallClock", "path": "Assets/Workshop/Models/SM_WallClock.fbx", "faces": 884, "pivot": "back_center", "collision": "none", "status": "approved" },
+    { "id": "SM_CardboardBox", "path": "Assets/Workshop/Models/SM_CardboardBox.fbx", "faces": 186, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_StorageBin", "path": "Assets/Workshop/Models/SM_StorageBin.fbx", "faces": 206, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_Screwdriver", "path": "Assets/Workshop/Models/SM_Screwdriver.fbx", "faces": 496, "pivot": "bolster_center", "collision": "none", "status": "approved" },
+    { "id": "SM_Wrench", "path": "Assets/Workshop/Models/SM_Wrench.fbx", "faces": 328, "pivot": "center", "collision": "none", "status": "approved" },
+    { "id": "SM_PartsJar", "path": "Assets/Workshop/Models/SM_PartsJar.fbx", "faces": 392, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_BackyardTree", "path": "Assets/Workshop/Models/SM_BackyardTree.fbx", "faces": 1220, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_DisplayCabinet", "path": "Assets/Workshop/Models/SM_DisplayCabinet.fbx", "faces": 434, "pivot": "bottom_center", "collision": "box_proxy", "status": "approved" },
+    { "id": "SM_WorkbenchDrawers", "path": "Assets/Workshop/Models/SM_WorkbenchDrawers.fbx", "faces": 210, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_WorkshopStool", "path": "Assets/Workshop/Models/SM_WorkshopStool.fbx", "faces": 928, "pivot": "bottom_center", "collision": "box_proxy", "status": "approved" },
+    { "id": "SM_KitchenCounter", "path": "Assets/Workshop/Models/SM_KitchenCounter.fbx", "faces": 1580, "pivot": "bottom_center", "collision": "box_proxy", "status": "approved" },
+    { "id": "SM_BasementDoor", "path": "Assets/Workshop/Models/SM_BasementDoor.fbx", "faces": 740, "pivot": "bottom_center", "collision": "none", "status": "approved" },
+    { "id": "SM_WallBookshelf", "path": "Assets/Workshop/Models/SM_WallBookshelf.fbx", "faces": 920, "pivot": "back_bracket", "collision": "none", "status": "approved" },
+    { "id": "SM_PrinterCabinet", "path": "Assets/Workshop/Models/SM_PrinterCabinet.fbx", "faces": 640, "pivot": "bottom_center", "collision": "box_proxy", "status": "approved" },
+    { "id": "SM_Oscilloscope", "path": "Assets/Workshop/Models/SM_Oscilloscope.fbx", "faces": 590, "pivot": "bottom_center", "collision": "none", "status": "approved" }
+  ]
+}

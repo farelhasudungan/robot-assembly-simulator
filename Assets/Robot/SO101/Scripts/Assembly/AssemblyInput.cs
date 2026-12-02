@@ -26,6 +26,12 @@ public interface IInputBackend
     bool UndoPressed { get; }
     bool FocusPartsPressed { get; }
     bool FocusAssemblyPressed { get; }
+    bool PausePressed { get; }
+    bool BlueprintPressed { get; }
+    bool HintPressed { get; }
+    bool SubmitPressed { get; }
+    bool JumpPressed { get; }
+    bool CrouchPressed { get; }
 }
 
 #if ENABLE_INPUT_SYSTEM
@@ -139,6 +145,40 @@ public class DefaultInputBackend : IInputBackend
     {
         get { return Keyboard.current != null && Keyboard.current.digit2Key.wasPressedThisFrame; }
     }
+
+    public bool PausePressed
+    {
+        get { return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame; }
+    }
+
+    public bool BlueprintPressed
+    {
+        get { return Keyboard.current != null && Keyboard.current.bKey.wasPressedThisFrame; }
+    }
+
+    public bool HintPressed
+    {
+        get { return Keyboard.current != null && Keyboard.current.hKey.wasPressedThisFrame; }
+    }
+
+    public bool SubmitPressed
+    {
+        get
+        {
+            Keyboard kb = Keyboard.current;
+            return kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame);
+        }
+    }
+
+    public bool JumpPressed
+    {
+        get { return Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame; }
+    }
+
+    public bool CrouchPressed
+    {
+        get { return Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame; }
+    }
 }
 
 #elif ENABLE_LEGACY_INPUT_MANAGER
@@ -178,6 +218,12 @@ public class DefaultInputBackend : IInputBackend
 
     public bool FocusPartsPressed { get { return Input.GetKeyDown(KeyCode.Alpha1); } }
     public bool FocusAssemblyPressed { get { return Input.GetKeyDown(KeyCode.Alpha2); } }
+    public bool PausePressed { get { return Input.GetKeyDown(KeyCode.Escape); } }
+    public bool BlueprintPressed { get { return Input.GetKeyDown(KeyCode.B); } }
+    public bool HintPressed { get { return Input.GetKeyDown(KeyCode.H); } }
+    public bool SubmitPressed { get { return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space); } }
+    public bool JumpPressed { get { return Input.GetKeyDown(KeyCode.Space); } }
+    public bool CrouchPressed { get { return Input.GetKeyDown(KeyCode.C); } }
 }
 
 #else
@@ -202,6 +248,12 @@ public class DefaultInputBackend : IInputBackend
     public bool UndoPressed { get { return false; } }
     public bool FocusPartsPressed { get { return false; } }
     public bool FocusAssemblyPressed { get { return false; } }
+    public bool PausePressed { get { return false; } }
+    public bool BlueprintPressed { get { return false; } }
+    public bool HintPressed { get { return false; } }
+    public bool SubmitPressed { get { return false; } }
+    public bool JumpPressed { get { return false; } }
+    public bool CrouchPressed { get { return false; } }
 }
 
 #endif

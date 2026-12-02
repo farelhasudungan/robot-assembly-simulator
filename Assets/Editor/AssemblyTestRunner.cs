@@ -271,16 +271,22 @@ public static class AssemblyTestRunner
         Assert(parts == 51, "expected 51 AssemblyPart components (17 reference arm, 17 bin, 17 live root), found " + parts);
 
         AssemblyUI ui = UnityEngine.Object.FindFirstObjectByType<AssemblyUI>();
-        Assert(ui != null, "AssemblyUI missing");
+        Assert(ui != null && ui.enabled, "AssemblyUI missing or disabled");
         if (ui != null)
         {
-            Assert(ui.progressText != null && ui.messageText != null && ui.completeText != null, "UI text references missing");
-            Assert(ui.stepTexts != null && ui.stepTexts.Length == controller.steps.steps.Length, "UI step rows missing");
-            Assert(ui.jointSliders != null && ui.jointSliders.Length == 6, "UI joint sliders missing");
-            Assert(ui.jointPanel != null, "UI joint panel missing");
+            Assert(ui.uiDocument != null, "UIDocument missing on AssemblyUI");
+            Assert(ui.uiDocument != null && ui.uiDocument.panelSettings != null, "PanelSettings missing on UIDocument");
+            Assert(ui.uiDocument != null && ui.uiDocument.visualTreeAsset != null, "VisualTreeAsset missing on UIDocument");
+            Assert(ui.gameState != null && ui.gameState.enabled, "GameStateManager missing or disabled on AssemblyUI");
+            Assert(AssemblyUI.JointNames.Length == 6, "Expected 6 joint definitions");
         }
 
+        FirstPersonController player = UnityEngine.Object.FindFirstObjectByType<FirstPersonController>();
+        Assert(player != null && player.enabled, "FirstPersonController missing or disabled");
+        Assert(player != null && player.cam != null, "FirstPersonController camera missing");
+
         PartInteractor interactor = UnityEngine.Object.FindFirstObjectByType<PartInteractor>();
+        Assert(interactor != null && interactor.enabled, "PartInteractor missing or disabled");
         Assert(interactor != null && interactor.controller == controller, "interactor not wired");
         Assert(interactor != null && interactor.partMask.value != 0, "interactor pick mask empty");
         EndCase();

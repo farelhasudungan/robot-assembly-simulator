@@ -122,6 +122,38 @@ public class AssemblyController : MonoBehaviour
     public bool Assist { get { return assist; } }
     public bool Guided { get { return guided; } }
 
+    // Exact 3D world vector from the held part's URDF root pivot to its visible mesh center
+    // (computed via TransformPoint so it is never stale immediately after position/rotation updates).
+    public Vector3 HeldVisualWorldOffset
+    {
+        get
+        {
+            if (!holding || held == null || heldTransform == null || held.binVisual == null) return Vector3.zero;
+            if (held.binMeshFilter != null && held.binMeshFilter.sharedMesh != null)
+            {
+                Vector3 worldCenter = held.binVisual.TransformPoint(held.binMeshFilter.sharedMesh.bounds.center);
+                return worldCenter - heldTransform.position;
+            }
+            Renderer r = held.binVisual.GetComponent<Renderer>();
+            return r != null ? (r.bounds.center - heldTransform.position) : Vector3.zero;
+        }
+    }
+
+    // Target world Y of the held part's visible mesh center (aligned with the target Ghost's visual center)
+    // so dragging the part's visible center onto the Ghost lines up all 3 axes cleanly.
+    public float HeldVisualPlaneY { get { return heldVisualPlaneY; } }
+
+    float heldVisualPlaneY;
+
+    void Start()
+    {
+        // In Play Mode, keep the Parts Bench clear until the player actually unpacks a kit!
+        if (Application.isPlaying && !Active && binRoot != null)
+        {
+            binRoot.gameObject.SetActive(false);
+        }
+    }
+
     void Update()
     {
         Advance(Time.deltaTime);
@@ -131,6 +163,7 @@ public class AssemblyController : MonoBehaviour
     public void Begin(AssemblySteps assemblySteps, Transform assemblyRoot)
     {
         if (Active) End();
+        if (binRoot != null) binRoot.gameObject.SetActive(true);
         steps = assemblySteps;
         liveRoot = assemblyRoot;
         built = false;
@@ -159,6 +192,7 @@ public class AssemblyController : MonoBehaviour
         steps = null;
         liveRoot = null;
         LastMessage = null;
+        if (Application.isPlaying && binRoot != null) binRoot.gameObject.SetActive(false);
         StateChanged?.Invoke();
     }
 
@@ -364,8 +398,9 @@ public class AssemblyController : MonoBehaviour
     #region Hold and drag
 
     // grabPoint is the pointer hit on the drag plane. Tests pass the part position, which means no
-    // grab offset.
-    public bool BeginHold(AssemblyPart binPart, Vector3 grabPoint, out SnapReject reason)
+    // grab offset. When keepCurrentRotation is true (live player pickup), the part preserves its
+    // exact table orientation so the player rotates it manually with Q / E.
+    public bool BeginHold(AssemblyPart binPart, Vector3 grabPoint, out SnapReject reason, bool keepCurrentRotation = false)
     {
         reason = SnapReject.None;
         Placement placement = null;
@@ -390,15 +425,26 @@ public class AssemblyController : MonoBehaviour
         held = placement;
         holding = true;
         heldTransform = placement.binPart.transform;
-        // Present the part at the orientation it needs on the arm, so a straight drag already lines up.
-        // Q and E then rotate away from it, which is exactly what the snap angle measures.
-        heldBaseRotation = placement.socket != null ? placement.socket.transform.rotation : heldTransform.rotation;
+        heldBaseRotation = keepCurrentRotation
+            ? heldTransform.rotation
+            : (placement.socket != null ? placement.socket.transform.rotation : heldTransform.rotation);
         heldTransform.rotation = heldBaseRotation;
         heldYawSteps = 0;
-        // Hold the part at the height of its own target, clamped into the range above the tables, so a
-        // flat screen can express the height of a destination that sits higher up the arm.
+
+        // Compute the target socket's height AND the Ghost's visible mesh center height so 3D carrying
+        // places every part's visible center right on the crosshair ray (zero vertical parallax drift).
         float targetY = placement.socket != null ? placement.socket.transform.position.y : heldTransform.position.y;
         heldY = Mathf.Clamp(targetY, dragMinY, dragMaxY);
+
+        float visualYOffset = 0f;
+        if (placement.socket != null && placement.binVisual != null && placement.binMeshFilter != null && placement.binMeshFilter.sharedMesh != null)
+        {
+            Vector3 meshLocalCenter = placement.binMeshFilter.sharedMesh.bounds.center;
+            Vector3 visualCenterLocalToPart = placement.visualLocalPosition + placement.visualLocalRotation * meshLocalCenter;
+            visualYOffset = (placement.socket.transform.rotation * visualCenterLocalToPart).y;
+        }
+        heldVisualPlaneY = Mathf.Clamp(targetY + visualYOffset, dragMinY, dragMaxY + 0.18f);
+
         Vector3 start = heldTransform.position;
         heldGrabOffset = new Vector3(start.x - grabPoint.x, 0f, start.z - grabPoint.z);
         heldTransform.position = ClampHeld(start);
@@ -409,7 +455,7 @@ public class AssemblyController : MonoBehaviour
 
     public bool BeginHold(AssemblyPart binPart, out SnapReject reason)
     {
-        return BeginHold(binPart, binPart != null ? binPart.transform.position : Vector3.zero, out reason);
+        return BeginHold(binPart, binPart != null ? binPart.transform.position : Vector3.zero, out reason, false);
     }
 
     // Pointer position on the drag plane, in world space.
@@ -417,6 +463,24 @@ public class AssemblyController : MonoBehaviour
     {
         if (!holding) return;
         heldTransform.position = ClampHeld(planePoint + heldGrabOffset);
+        UpdateGhost();
+    }
+
+    // Places the held part so its visible 3D mesh center sits exactly at worldVisualCenter (X, Y, Z),
+    // eliminating horizontal AND vertical crosshair parallax offsets for every part.
+    public void SetHeldVisualCenter(Vector3 worldVisualCenter)
+    {
+        if (!holding || heldTransform == null) return;
+        Vector3 clampedVis = worldVisualCenter;
+        if (dragBoundsValid)
+        {
+            const float carryPad = 0.45f;
+            clampedVis.x = Mathf.Clamp(clampedVis.x, dragMinX - carryPad, dragMaxX + carryPad);
+            clampedVis.z = Mathf.Clamp(clampedVis.z, dragMinZ - carryPad, dragMaxZ + carryPad);
+            clampedVis.y = Mathf.Clamp(clampedVis.y, dragMinY, dragMaxY + 0.30f);
+        }
+        Vector3 visualOffset = HeldVisualWorldOffset;
+        heldTransform.position = clampedVis - visualOffset;
         UpdateGhost();
     }
 

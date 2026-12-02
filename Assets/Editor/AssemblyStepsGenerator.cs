@@ -65,6 +65,11 @@ public static class AssemblyStepsGenerator
             steps.Add(step);
         }
 
+        // Order steps bottom-up by assembly stage (Base + plate/holder/servo -> Shoulder ->
+        // Upper Arm/Elbow -> Forearm/Wrist -> Gripper) so the checklist and Hint guide match
+        // physical real-world assembly instead of depth-first traversal.
+        steps.Sort(CompareAssemblyOrder);
+
         if (!AssetDatabase.IsValidFolder(StepsFolder))
         {
             Stl2Mesh.EnsureFolder(StepsFolder);
@@ -87,5 +92,27 @@ public static class AssemblyStepsGenerator
         for (Transform walk = item; walk != null && walk != root; walk = walk.parent) parts.Add(walk.name);
         parts.Reverse();
         return string.Join("/", parts.ToArray());
+    }
+
+    static int CompareAssemblyOrder(AssemblyStepDef a, AssemblyStepDef b)
+    {
+        int depthA = a.prerequisitePartIds != null ? a.prerequisitePartIds.Length : 0;
+        int depthB = b.prerequisitePartIds != null ? b.prerequisitePartIds.Length : 0;
+        if (depthA != depthB) return depthA.CompareTo(depthB);
+
+        // Within the same kinematic parent stage:
+        // 0 = mounting plates & motor holders, 1 = servos, 2 = next moving structural link (has jointName)
+        int rankA = StageSubRank(a);
+        int rankB = StageSubRank(b);
+        if (rankA != rankB) return rankA.CompareTo(rankB);
+
+        return string.CompareOrdinal(a.partId, b.partId);
+    }
+
+    static int StageSubRank(AssemblyStepDef step)
+    {
+        if (!string.IsNullOrEmpty(step.jointName)) return 2;
+        if (step.partId != null && step.partId.StartsWith("Servo")) return 1;
+        return 0;
     }
 }

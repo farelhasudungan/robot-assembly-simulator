@@ -9,6 +9,7 @@ public class AssemblyStation : MonoBehaviour
     public AssemblyController controller;
     public AssemblyUI ui;
     public FirstPersonController player;
+    public GameStateManager gameState;
     [Tooltip("Where the robot skeleton is spawned, normally the centre of the table top.")]
     public Transform spawnPoint;
     public float interactDistance = 3f;
@@ -25,6 +26,7 @@ public class AssemblyStation : MonoBehaviour
     void Awake()
     {
         input = new DefaultInputBackend();
+        if (gameState == null) gameState = FindAnyObjectByType<GameStateManager>();
     }
 
     void Start()
@@ -36,11 +38,21 @@ public class AssemblyStation : MonoBehaviour
     {
         if (input == null || !input.Available || controller == null) return;
 
+        if (gameState != null && !gameState.CanControlPlayer)
+        {
+            if (promptState != 0)
+            {
+                promptState = 0;
+                if (ui != null) ui.SetPrompt(null);
+            }
+            return;
+        }
+
         float distance = player != null
             ? Vector3.Distance(player.transform.position, transform.position)
             : interactDistance;
         bool nowNear = distance <= interactDistance;
-        if (nowNear != near)
+        if (nowNear != near || promptState == 0)
         {
             near = nowNear;
             RefreshPrompt();
@@ -55,8 +67,8 @@ public class AssemblyStation : MonoBehaviour
         if (state == promptState) return;
         promptState = state;
         if (ui == null) return;
-        if (state == 2) ui.SetPrompt("Press F to start an assembly");
-        else if (state == 1) ui.SetPrompt("Press F to change the robot");
+        if (state == 2) ui.SetPrompt("Start Assembly");
+        else if (state == 1) ui.SetPrompt("Switch Robot Kit");
         else ui.SetPrompt(null);
     }
 
@@ -64,8 +76,9 @@ public class AssemblyStation : MonoBehaviour
     {
         if (ui == null || catalog == null) return;
         panelOpen = true;
+        if (gameState != null) gameState.OpenModal(WorkshopModal.Catalog);
+        else if (player != null) player.SetLookActive(false);
         ui.ShowStartPanel(true, Active);
-        if (player != null) player.SetLookActive(false);
         RefreshPrompt();
     }
 
@@ -73,7 +86,16 @@ public class AssemblyStation : MonoBehaviour
     {
         panelOpen = false;
         if (ui != null) ui.ShowStartPanel(false, Active);
-        if (player != null) player.SetLookActive(true);
+        if (gameState != null && gameState.ActiveModal == WorkshopModal.Catalog) gameState.CloseModal();
+        else if (player != null) player.SetLookActive(true);
+        RefreshPrompt();
+    }
+
+    // Called by GameStateManager when the Catalog modal is dismissed via Escape.
+    public void NotifyPanelClosedExternally()
+    {
+        panelOpen = false;
+        if (ui != null) ui.ShowStartPanel(false, Active);
         RefreshPrompt();
     }
 
@@ -95,7 +117,8 @@ public class AssemblyStation : MonoBehaviour
         controller.Begin(entry.steps, liveRoot.transform);
         panelOpen = false;
         if (ui != null) ui.ShowStartPanel(false, true);
-        if (player != null) player.SetLookActive(true);
+        if (gameState != null && gameState.ActiveModal == WorkshopModal.Catalog) gameState.CloseModal();
+        else if (player != null) player.SetLookActive(true);
         RefreshPrompt();
         return true;
     }
