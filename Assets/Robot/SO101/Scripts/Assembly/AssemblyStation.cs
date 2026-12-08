@@ -22,6 +22,8 @@ public class AssemblyStation : MonoBehaviour
 
     public bool Active { get { return controller != null && controller.Active; } }
     public bool PanelOpen { get { return panelOpen; } }
+    // The robot being assembled, null between sessions.
+    public RobotAssemblyEntry ActiveEntry { get; private set; }
 
     void Awake()
     {
@@ -110,10 +112,12 @@ public class AssemblyStation : MonoBehaviour
         }
         EndAssembly();
         Transform origin = spawnPoint != null ? spawnPoint : transform;
-        liveRoot = Instantiate(entry.skeletonPrefab, origin.position, origin.rotation);
+        Vector3 position = origin.position + Vector3.up * entry.spawnHeightOffset;
+        liveRoot = Instantiate(entry.skeletonPrefab, position, origin.rotation);
         liveRoot.name = entry.displayName + "_Assembly";
         // Kept under the station so clearing the table also clears a spawned robot.
         liveRoot.transform.SetParent(transform, true);
+        ActiveEntry = entry;
         controller.Begin(entry.steps, liveRoot.transform);
         panelOpen = false;
         if (ui != null) ui.ShowStartPanel(false, true);
@@ -129,6 +133,7 @@ public class AssemblyStation : MonoBehaviour
         if (controller != null && controller.Active) controller.End();
         if (liveRoot != null) DestroyObject(liveRoot);
         liveRoot = null;
+        ActiveEntry = null;
         if (ui != null) ui.ShowStartPanel(false, false);
         promptState = -1;
         RefreshPrompt();

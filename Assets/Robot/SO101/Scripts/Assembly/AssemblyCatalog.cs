@@ -11,6 +11,8 @@ public class RobotAssemblyEntry
     [TextArea] public string description = "Six axis printed arm, 11 printed parts and 6 servos.";
     public AssemblySteps steps;
     public GameObject skeletonPrefab;
+    [Tooltip("Height added to the spawn point, so a robot with a different base rests on the table.")]
+    public float spawnHeightOffset;
 }
 
 [CreateAssetMenu(menuName = "SO101/Robot Assembly Catalog", fileName = "RobotAssemblyCatalog")]

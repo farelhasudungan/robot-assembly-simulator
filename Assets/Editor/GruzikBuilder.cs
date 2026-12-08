@@ -7,9 +7,9 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Builds the GRUZIK2.0 line follower prefabs from the OBJ files and layout.json written by
-// Tools/convert_gruzik_step.py. Touches only Assets/Robot/Gruzik: no scene, catalog or SO-101 asset.
-// Safe to run repeatedly, prefabs are overwritten in place.
+// Builds the GRUZIK2.0 line follower from the OBJ files and layout.json written by
+// Tools/convert_gruzik_step.py, and adds it to the game: its prefabs, steps, skeleton, catalog entry and
+// parts in the shared bin. The rest of the scene is left as it is. Safe to run repeatedly.
 public static class GruzikBuilder
 {
     const string Root = "Assets/Robot/Gruzik";
@@ -18,6 +18,13 @@ public static class GruzikBuilder
     const string MaterialPath = Root + "/Materials/GruzikPalette.mat";
     const string PartsFolder = Root + "/Prefabs/Parts";
     const string AssemblyPath = Root + "/Prefabs/Gruzik_Assembled.prefab";
+    const string SkeletonPath = Root + "/Prefabs/Gruzik_AssemblySkeleton.prefab";
+    const string StepsPath = Root + "/Data/GruzikSteps.asset";
+    const string RobotName = "Line Follower";
+    // The arm's spawn point is lifted 16 mm for its base. This model's origin is already its lowest point.
+    const float SpawnHeightOffset = -0.016f;
+    // Thin parts such as the rails get a thicker pick box, so the crosshair can hit them.
+    const float MinPickSize = 0.025f;
 
     [Serializable]
     class PartLayout
@@ -36,14 +43,98 @@ public static class GruzikBuilder
         public PartLayout[] parts;
     }
 
-    [MenuItem("Tools/Gruzik/Build Prefabs")]
-    public static void Build()
+    [MenuItem("Tools/Gruzik/Add To Game")]
+    public static void AddToGame()
+    {
+        if (EditorApplication.isPlaying)
+        {
+            Debug.LogError("[Gruzik] Stop Play Mode first.");
+            return;
+        }
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.path != AssemblyTableBuilder.ScenePath)
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            scene = EditorSceneManager.OpenScene(AssemblyTableBuilder.ScenePath, OpenSceneMode.Single);
+        }
+        Transform bin = FindRoot(scene, AssemblyTableBuilder.BinName);
+        Transform table = FindRoot(scene, AssemblyTableBuilder.PartsTableName);
+        var catalog = AssetDatabase.LoadAssetAtPath<AssemblyCatalog>(AssemblyTableBuilder.CatalogPath);
+        if (bin == null || table == null || table.Find("TableTop") == null || catalog == null)
+        {
+            Debug.LogError("[Gruzik] The scene needs the parts bin, parts table and robot catalog.");
+            return;
+        }
+
+        Dictionary<string, GameObject> prefabs = BuildPrefabs();
+        if (prefabs == null) return;
+        AssemblySteps steps = AssemblyStepsGenerator.Generate(AssemblyPath, StepsPath);
+        GameObject skeleton = AssemblyTableBuilder.BuildSkeletonPrefab(AssemblyPath, SkeletonPath, steps,
+            LayerMask.NameToLayer("Socket"));
+
+        AssemblyTableBuilder.RegisterRobot(catalog, new RobotAssemblyEntry
+        {
+            displayName = RobotName,
+            description = "Sensors read the line, the board decides, the motors steer",
+            steps = steps,
+            skeletonPrefab = skeleton,
+            spawnHeightOffset = SpawnHeightOffset
+        });
+
+        FillBin(bin, table.Find("TableTop").GetComponent<Renderer>().bounds, prefabs);
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        Debug.Log("[Gruzik] " + RobotName + " added to the catalog with " + steps.steps.Length + " parts.");
+    }
+
+    // Puts any missing part on the parts table. Parts already in the bin are not moved. New ones stay inactive until the line follower is chosen, because
+    // they share the table with the arm's parts.
+    static void FillBin(Transform bin, Bounds top, Dictionary<string, GameObject> prefabs)
+    {
+        var present = new HashSet<string>(bin.Cast<Transform>()
+            .Select(child => child.GetComponent<AssemblyPart>())
+            .Where(part => part != null)
+            .Select(part => part.partId));
+
+        // Multiples of 15 degrees, so Q / E can always turn a part back to its socket.
+        int[] yaw = { 0, 90, -45, 60, -60, 30, -30, 45, -90, 90 };
+        const int columns = 5;
+        int index = 0;
+        foreach (KeyValuePair<string, GameObject> pair in prefabs)
+        {
+            if (present.Contains(pair.Key))
+            {
+                index++;
+                continue;
+            }
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(pair.Value, bin.gameObject.scene);
+            instance.name = "Bin_" + pair.Key;
+            Transform item = instance.transform;
+            item.SetParent(bin, true);
+            item.position = Vector3.zero;
+            item.rotation = Quaternion.AngleAxis(yaw[index % yaw.Length], Vector3.up);
+            Bounds bounds = instance.GetComponentInChildren<Renderer>().bounds;
+            float x = top.center.x + (index % columns - (columns - 1) * 0.5f) * 0.5f;
+            float z = top.center.z + (index / columns == 0 ? -0.24f : 0.24f);
+            item.position = new Vector3(x - bounds.center.x, top.max.y - bounds.min.y, z - bounds.center.z);
+            instance.SetActive(false);
+            index++;
+        }
+    }
+
+    static Transform FindRoot(Scene scene, string name)
+    {
+        GameObject found = scene.GetRootGameObjects().FirstOrDefault(go => go.name == name);
+        return found != null ? found.transform : null;
+    }
+
+    static Dictionary<string, GameObject> BuildPrefabs()
     {
         AssetDatabase.Refresh();
         if (!File.Exists(LayoutPath))
         {
             Debug.LogError("[Gruzik] Missing " + LayoutPath + ". Run Tools/convert_gruzik_step.py first.");
-            return;
+            return null;
         }
         Layout layout = JsonUtility.FromJson<Layout>(File.ReadAllText(LayoutPath));
         var byId = layout.parts.ToDictionary(p => p.id);
@@ -58,9 +149,7 @@ public static class GruzikBuilder
         BuildAssembly(layout.parts, byId, prefabs);
 
         AssetDatabase.SaveAssets();
-        Selection.activeObject = AssetDatabase.LoadAssetAtPath<GameObject>(AssemblyPath);
-        EditorGUIUtility.PingObject(Selection.activeObject);
-        Debug.Log("[Gruzik] Built " + prefabs.Count + " part prefabs and " + AssemblyPath);
+        return prefabs;
     }
 
     static Material BuildMaterial()
@@ -83,6 +172,8 @@ public static class GruzikBuilder
         material.SetColor("_BaseColor", Color.white);
         material.SetFloat("_Smoothness", 0.35f);
         EditorUtility.SetDirty(material);
+        // Saved at once: the model reimports that follow would otherwise drop the texture reference.
+        AssetDatabase.SaveAssetIfDirty(material);
         return material;
     }
 
@@ -120,7 +211,7 @@ public static class GruzikBuilder
             visual.AddComponent<MeshRenderer>().sharedMaterial = material;
             var box = visual.AddComponent<BoxCollider>();
             box.center = mesh.bounds.center;
-            box.size = mesh.bounds.size;
+            box.size = Vector3.Max(mesh.bounds.size, Vector3.one * MinPickSize);
 
             var socketsRoot = new GameObject("Sockets");
             socketsRoot.transform.SetParent(root.transform, false);
@@ -130,6 +221,8 @@ public static class GruzikBuilder
                 var go = new GameObject("Socket_To_" + child.id);
                 go.transform.SetParent(socketsRoot.transform, false);
                 go.transform.localPosition = child.Position - part.Position;
+                int socketLayer = LayerMask.NameToLayer("Socket");
+                if (socketLayer >= 0) go.layer = socketLayer;
                 var socket = go.AddComponent<SnapSocket>();
                 socket.acceptedPartId = child.id;
                 sockets.Add(socket);

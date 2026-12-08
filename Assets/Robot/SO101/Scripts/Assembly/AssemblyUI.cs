@@ -278,7 +278,7 @@ public class AssemblyUI : MonoBehaviour
 
             if (input.ToggleCursorPressed)
             {
-                if (controller != null && controller.Active && !controller.IsComplete)
+                if (controller != null && controller.Active && (!controller.IsComplete || !controller.HasJoints))
                 {
                     SetBlueprintExpanded(!blueprintExpanded);
                 }
@@ -677,7 +677,8 @@ public class AssemblyUI : MonoBehaviour
         {
             announcedComplete = true;
             jointsCollapsed = false;
-            ShowToast("SO-101 Complete! Press Tab to test joints.", ToastKind.Success, 5f);
+            string done = ActiveRobotName() + " Complete!";
+            ShowToast(controller.HasJoints ? done + " Press Tab to test joints." : done, ToastKind.Success, 5f);
         }
 
         RefreshAssemblyHud();
@@ -777,7 +778,7 @@ public class AssemblyUI : MonoBehaviour
         SetVisible(chipBlueprint, active);
         SetVisible(stepMiniCard, active && !blueprintExpanded);
         SetVisible(blueprintDrawer, active && blueprintExpanded);
-        SetVisible(jointDrawer, complete);
+        SetVisible(jointDrawer, complete && controller.HasJoints);
 
         if (!active) return;
 
@@ -790,20 +791,15 @@ public class AssemblyUI : MonoBehaviour
         string nextId = controller.NextHintPartId();
         string nextName = !string.IsNullOrEmpty(nextId) ? controller.DisplayName(nextId) : "All parts snapped!";
 
-        string robotName = "SO-101 Follower";
-        if (station != null && station.catalog != null && station.catalog.Count > 0)
-        {
-            RobotAssemblyEntry entry = station.catalog.Get(0);
-            if (entry != null && !string.IsNullOrEmpty(entry.displayName)) robotName = entry.displayName;
-        }
+        string robotName = ActiveRobotName();
 
         if (miniRobotName != null) miniRobotName.text = robotName.Contains("SO-101") ? "SO-101" : robotName.ToUpperInvariant();
         string shortTitle = robotName.Contains("SO-101") ? "SO-101" : robotName;
         if (drawerRobotTitle != null) drawerRobotTitle.text = shortTitle;
         if (miniProgressCount != null) miniProgressCount.text = countLabel;
         if (drawerProgressCount != null) drawerProgressCount.text = countLabel;
-        if (miniNextStep != null) miniNextStep.text = complete ? "Complete! Test your joints." : ("Next: " + nextName);
-        if (miniHintLabel != null) miniHintLabel.text = complete ? "[Tab] Drag Sliders" : "[H] Hint  ·  [B] Steps";
+        if (miniNextStep != null) miniNextStep.text = complete ? (controller.HasJoints ? "Complete! Test your joints." : "Assembly complete!") : ("Next: " + nextName);
+        if (miniHintLabel != null) miniHintLabel.text = complete ? (controller.HasJoints ? "[Tab] Drag Sliders" : "[F] Switch Robot Kit") : "[H] Hint  ·  [B] Steps";
         if (miniProgressFill != null) miniProgressFill.style.width = Length.Percent(pct);
         if (drawerProgressFill != null) drawerProgressFill.style.width = Length.Percent(pct);
 
@@ -825,12 +821,18 @@ public class AssemblyUI : MonoBehaviour
         if (btnUndo != null) btnUndo.SetEnabled(placed > 0);
         if (btnHint != null) btnHint.SetEnabled(!complete);
 
-        if (complete)
+        if (complete && controller.HasJoints)
         {
             SyncJointSliders();
             SetVisible(jointBody, !jointsCollapsed);
             if (btnToggleJoints != null) btnToggleJoints.text = jointsCollapsed ? "Show" : "Hide";
         }
+    }
+
+    string ActiveRobotName()
+    {
+        RobotAssemblyEntry entry = station != null ? station.ActiveEntry : null;
+        return entry != null && !string.IsNullOrEmpty(entry.displayName) ? entry.displayName : "Robot";
     }
 
     void RefreshCrosshairAndPrompt()

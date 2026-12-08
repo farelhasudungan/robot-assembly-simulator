@@ -121,6 +121,7 @@ public class AssemblyController : MonoBehaviour
     public bool IsComplete { get { return placements.Length > 0 && placedOrder.Count == placements.Length; } }
     public bool Assist { get { return assist; } }
     public bool Guided { get { return guided; } }
+    public bool HasJoints { get { return joints.Count > 0; } }
 
     // Exact 3D world vector from the held part's URDF root pivot to its visible mesh center
     // (computed via TransformPoint so it is never stale immediately after position/rotation updates).
@@ -163,13 +164,28 @@ public class AssemblyController : MonoBehaviour
     public void Begin(AssemblySteps assemblySteps, Transform assemblyRoot)
     {
         if (Active) End();
-        if (binRoot != null) binRoot.gameObject.SetActive(true);
+        if (binRoot != null)
+        {
+            binRoot.gameObject.SetActive(true);
+            ShowBinParts(assemblySteps);
+        }
         steps = assemblySteps;
         liveRoot = assemblyRoot;
         built = false;
         Initialize();
         Active = built;
         StateChanged?.Invoke();
+    }
+
+    // The bin holds the parts of every robot, so only those of the chosen one are shown.
+    void ShowBinParts(AssemblySteps assemblySteps)
+    {
+        if (assemblySteps == null) return;
+        foreach (Transform child in binRoot)
+        {
+            AssemblyPart part = child.GetComponent<AssemblyPart>();
+            if (part != null) child.gameObject.SetActive(assemblySteps.Find(part.partId) != null);
+        }
     }
 
     // Ends the session and forgets the skeleton. The spawned skeleton itself is owned by the station.

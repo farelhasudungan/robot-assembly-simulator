@@ -11,8 +11,9 @@ using UnityEngine.InputSystem.UI;
 
 // Builds the assembly scene: the aligned assembly table, the bin with one prefab of every part (servos
 // included), the station that starts an assembly, the first person player, the room and the UI.
-// Idempotent: every generated root is removed and rebuilt. The reference arm and the parts bin prefabs
-// are only added to, never replaced.
+// Additive: an object that is already in the scene is kept as it is, with its transform, children and
+// settings. Only missing objects are created and only empty references are filled in. To regenerate one of
+// them, delete it from the scene and run the build again.
 public static class AssemblyTableBuilder
 {
     public const string ScenePath = "Assets/Scenes/RobotTest.unity";
@@ -43,7 +44,7 @@ public static class AssemblyTableBuilder
     public static void BuildFromMenu()
     {
         Build();
-        Debug.Log("[SO101] Assembly scene rebuilt: aligned table, bin with 17 parts, station, player, UI");
+        Debug.Log("[SO101] Assembly scene updated: missing objects added, existing ones kept.");
     }
 
     public static void Build()
@@ -56,17 +57,9 @@ public static class AssemblyTableBuilder
         Scene scene = SceneManager.GetActiveScene();
         if (scene.path != ScenePath)
         {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         }
-
-        RemoveRoot(TableName);
-        RemoveStaleSkeletons();
-        RemoveRoot(SystemName);
-        RemoveRoot(GhostName);
-        RemoveRoot(UiName);
-        RemoveRoot(RoomName);
-        RemoveRoot(WorkshopEnvironmentBuilder.VolumeName);
-        RemoveRoot(PlayerName);
 
         Transform partsTable = FindRoot(PartsTableName);
         Transform bin = FindRoot(BinName);
@@ -77,7 +70,6 @@ public static class AssemblyTableBuilder
             Debug.LogError("[SO101] RobotTest is missing the parts table or the parts bin.");
             return;
         }
-        // The camera lives under the player, which was just removed, so rebuild it when it is gone.
         Camera cam = Camera.main;
         if (cam == null)
         {
@@ -90,51 +82,99 @@ public static class AssemblyTableBuilder
         PopulateBin(bin, partsTable, referenceArm, partLayer);
         AddGroundCollider();
 
-        WorkshopMaterialsBuilder.MaterialSet mats = WorkshopMaterialsBuilder.EnsureAll();
-        Material ghostValid = mats.GhostValid;
-        Material ghostInvalid = mats.GhostInvalid;
+        // The materials, room and lighting are generated only for a scene that has no room yet, so hand
+        // made changes to any of them survive.
+        bool buildRoom = FindRoot(RoomName) == null;
+        WorkshopMaterialsBuilder.MaterialSet mats = buildRoom ? WorkshopMaterialsBuilder.EnsureAll() : default;
 
-        float tableZ = BoundsOf(partsTable.Find("TableTop")).center.z;
-        GameObject tableRoot = BuildTable(mats.WorkbenchOak, mats.MetalCharcoal, tableZ);
-        WorkshopEnvironmentBuilder.BuildRoomAndProps(mats, partsTable, tableRoot.transform, referenceArm, groundPlane);
-        WorkshopEnvironmentBuilder.ConfigureLightingAndPostProcessing(mats, cam);
+        Transform table = FindRoot(TableName);
+        if (table == null)
+        {
+            float tableZ = BoundsOf(partsTable.Find("TableTop")).center.z;
+            table = BuildTable(
+                buildRoom ? mats.WorkbenchOak : LoadMaterial("Assets/Workshop/Materials/Mat_WorkbenchOak.mat"),
+                buildRoom ? mats.MetalCharcoal : LoadMaterial("Assets/Workshop/Materials/Mat_MetalCharcoal.mat"),
+                tableZ).transform;
+        }
+        if (buildRoom)
+        {
+            WorkshopEnvironmentBuilder.BuildRoomAndProps(mats, partsTable, table, referenceArm, groundPlane);
+            WorkshopEnvironmentBuilder.ConfigureLightingAndPostProcessing(mats, cam);
+        }
 
-        GameObject skeletonPrefab = BuildSkeletonPrefab(steps, socketLayer);
+        GameObject skeletonPrefab = BuildSkeletonPrefab(AssemblyStepsGenerator.AssemblyPrefabPath,
+            SkeletonPrefabPath, steps, socketLayer);
         AssemblyCatalog catalog = BuildCatalog(steps, skeletonPrefab);
-        GameObject ghostRoot = BuildGhost(ghostValid);
 
-        var system = new GameObject(SystemName);
-        var controller = system.AddComponent<AssemblyController>();
-        controller.steps = null;
-        controller.liveRoot = null;
-        controller.binRoot = bin;
-        controller.ghost = ghostRoot.transform;
-        controller.ghostMesh = ghostRoot.transform.Find("Mesh");
-        controller.ghostRenderer = ghostRoot.GetComponentInChildren<MeshRenderer>();
-        controller.ghostValid = ghostValid;
-        controller.ghostInvalid = ghostInvalid;
-        controller.snapDistance = 0.03f;
-        controller.snapAngle = 25f;
-        controller.assist = false;
-        controller.guided = true;
+        Material ghostValid = LoadMaterial("Assets/Robot/SO101/Materials/GhostValid.mat");
+        Material ghostInvalid = LoadMaterial("Assets/Robot/SO101/Materials/GhostInvalid.mat");
+        Transform ghost = FindRoot(GhostName);
+        if (ghost == null) ghost = BuildGhost(ghostValid).transform;
 
-        GameObject player = BuildPlayer(cam, partLayer, controller);
+        Transform system = FindRoot(SystemName);
+        if (system == null) system = new GameObject(SystemName).transform;
+        var controller = system.GetComponent<AssemblyController>();
+        if (controller == null) controller = system.gameObject.AddComponent<AssemblyController>();
+        if (controller.binRoot == null) controller.binRoot = bin;
+        if (controller.ghost == null) controller.ghost = ghost;
+        if (controller.ghostMesh == null) controller.ghostMesh = ghost.Find("Mesh");
+        if (controller.ghostRenderer == null) controller.ghostRenderer = ghost.GetComponentInChildren<MeshRenderer>(true);
+        if (controller.ghostValid == null) controller.ghostValid = ghostValid;
+        if (controller.ghostInvalid == null) controller.ghostInvalid = ghostInvalid;
 
-        Transform spawnPoint = tableRoot.transform.Find("SpawnPoint");
+        Transform existingPlayer = FindRoot(PlayerName);
+        GameObject player = existingPlayer != null ? existingPlayer.gameObject : BuildPlayer(cam, partLayer, controller);
         var firstPerson = player.GetComponent<FirstPersonController>();
         var interactor = player.GetComponent<PartInteractor>();
-        var station = tableRoot.AddComponent<AssemblyStation>();
-        station.catalog = catalog;
-        station.controller = controller;
-        station.player = firstPerson;
-        station.spawnPoint = spawnPoint;
-        station.interactDistance = 3f;
+        if (firstPerson == null || interactor == null)
+        {
+            Debug.LogError("[SO101] The Player object is missing its scripts. Delete it and build again.");
+            return;
+        }
+        if (interactor.controller == null) interactor.controller = controller;
+
+        Transform spawnPoint = table.Find("SpawnPoint");
+        if (spawnPoint == null) spawnPoint = BuildSpawnPoint(table);
+        var station = table.GetComponent<AssemblyStation>();
+        if (station == null) station = table.gameObject.AddComponent<AssemblyStation>();
+        if (station.catalog == null) station.catalog = catalog;
+        if (station.controller == null) station.controller = controller;
+        if (station.player == null) station.player = firstPerson;
+        if (station.spawnPoint == null) station.spawnPoint = spawnPoint;
 
         EnsureEventSystem();
-        station.ui = WorkshopUIBuilder.BuildUI(controller, station, firstPerson, interactor, cam);
+        Transform uiRoot = FindRoot(UiName);
+        if (uiRoot == null)
+        {
+            station.ui = WorkshopUIBuilder.BuildUI(controller, station, firstPerson, interactor, cam);
+        }
+        else
+        {
+            var ui = uiRoot.GetComponent<AssemblyUI>();
+            var gameState = uiRoot.GetComponent<GameStateManager>();
+            if (station.ui == null) station.ui = ui;
+            if (station.gameState == null) station.gameState = gameState;
+            if (firstPerson.gameState == null) firstPerson.gameState = gameState;
+            if (interactor.gameState == null) interactor.gameState = gameState;
+            if (ui != null && ui.controller == null) ui.controller = controller;
+            if (ui != null && ui.station == null) ui.station = station;
+            if (ui != null && ui.player == null) ui.player = firstPerson;
+            if (ui != null && ui.interactor == null) ui.interactor = interactor;
+            if (gameState != null && gameState.controller == null) gameState.controller = controller;
+            if (gameState != null && gameState.station == null) gameState.station = station;
+            if (gameState != null && gameState.player == null) gameState.player = firstPerson;
+            if (gameState != null && gameState.mainCamera == null) gameState.mainCamera = cam;
+        }
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
+
+        GruzikBuilder.AddToGame();
+    }
+
+    static Material LoadMaterial(string path)
+    {
+        return AssetDatabase.LoadAssetAtPath<Material>(path);
     }
 
     #region Layers and prefabs
@@ -209,7 +249,7 @@ public static class AssemblyTableBuilder
     #region Parts bin
 
     // The bin holds one prefab instance of every part, servos included, so the player picks every piece by
-    // hand. Missing instances are created, then all of them are laid out on the table cleanly at their
+    // hand. Missing instances are created and laid out on the table at their
     // assembled tilt plus a varied 15-degree-multiple horizontal yaw so picking keeps the exact table
     // rotation and Q / E cleanly aligns every piece to its socket.
     static void PopulateBin(Transform bin, Transform partsTable, Transform referenceArm, int partLayer)
@@ -227,11 +267,20 @@ public static class AssemblyTableBuilder
             referenceArm.rotation = savedRefRot;
         }
 
+        var armIds = new HashSet<string>();
+        foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { PartsFolder }))
+        {
+            var armPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+            AssemblyPart armPart = armPrefab != null ? armPrefab.GetComponent<AssemblyPart>() : null;
+            if (armPart != null) armIds.Add(armPart.partId);
+        }
+
         var items = new Dictionary<string, Transform>();
         foreach (Transform child in bin)
         {
             AssemblyPart part = child.GetComponent<AssemblyPart>();
-            if (part != null && !string.IsNullOrEmpty(part.partId)) items[part.partId] = child;
+            if (part == null || !armIds.Contains(part.partId)) continue;
+            items[part.partId] = child;
         }
 
         var prefabPaths = new List<string>();
@@ -239,6 +288,7 @@ public static class AssemblyTableBuilder
             prefabPaths.Add(AssetDatabase.GUIDToAssetPath(guid));
         prefabPaths.Sort();
 
+        var added = new HashSet<string>();
         foreach (string path in prefabPaths)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -249,6 +299,7 @@ public static class AssemblyTableBuilder
             instance.name = "Bin_" + prefabPart.partId;
             instance.transform.SetParent(bin, true);
             items[prefabPart.partId] = instance.transform;
+            added.Add(prefabPart.partId);
         }
 
         Bounds top = BoundsOf(partsTable.Find("TableTop"));
@@ -260,6 +311,7 @@ public static class AssemblyTableBuilder
         for (int i = 0; i < ids.Count; i++)
         {
             string id = ids[i];
+            if (!added.Contains(id)) continue;
             Transform item = items[id];
             float cellX = top.center.x - 1.15f + (i % columns) * 0.46f;
             float cellZ = top.center.z - 0.34f + (i / columns) * 0.34f;
@@ -308,29 +360,36 @@ public static class AssemblyTableBuilder
             Object.DestroyImmediate(leg.GetComponent<Collider>());
         }
 
-        // Spawn point sits on the table top; the skeleton root is the arm base frame, which reaches 16 mm
-        // below itself, so lift it by that much.
-        var spawn = new GameObject("SpawnPoint");
-        spawn.transform.SetParent(root.transform, false);
-        spawn.transform.localPosition = new Vector3(0f, TableHeight + 0.016f, 0f);
+        BuildSpawnPoint(root.transform);
         AddTableCollider(root.transform);
         return root;
+    }
+
+    // Spawn point sits on the table top; the skeleton root is the arm base frame, which reaches 16 mm
+    // below itself, so lift it by that much.
+    static Transform BuildSpawnPoint(Transform table)
+    {
+        var spawn = new GameObject("SpawnPoint");
+        spawn.transform.SetParent(table, false);
+        spawn.transform.localPosition = new Vector3(0f, TableHeight + 0.016f, 0f);
+        return spawn.transform;
     }
 
     // The skeleton prefab: the full node hierarchy of SO101_Assembled with every part visual removed, so a
     // placed part only has to copy its visual in. Generated as a prefab so several robots (and several
     // sessions) can exist later without editing the scene.
-    static GameObject BuildSkeletonPrefab(AssemblySteps steps, int socketLayer)
+    public static GameObject BuildSkeletonPrefab(string assemblyPrefabPath, string skeletonPath,
+        AssemblySteps steps, int socketLayer)
     {
-        var source = AssetDatabase.LoadAssetAtPath<GameObject>(AssemblyStepsGenerator.AssemblyPrefabPath);
+        var source = AssetDatabase.LoadAssetAtPath<GameObject>(assemblyPrefabPath);
         if (source == null)
         {
-            Debug.LogError("[SO101] Missing " + AssemblyStepsGenerator.AssemblyPrefabPath);
+            Debug.LogError("[SO101] Missing " + assemblyPrefabPath);
             return null;
         }
         var instance = (GameObject)PrefabUtility.InstantiatePrefab(source);
         PrefabUtility.UnpackPrefabInstance(instance, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-        instance.name = "SO101_AssemblySkeleton";
+        instance.name = Path.GetFileNameWithoutExtension(skeletonPath);
         instance.transform.position = Vector3.zero;
         instance.transform.rotation = Quaternion.identity;
 
@@ -345,7 +404,7 @@ public static class AssemblyTableBuilder
         foreach (SnapSocket socket in instance.GetComponentsInChildren<SnapSocket>(true))
             socket.gameObject.layer = socketLayer;
 
-        GameObject prefab = PrefabUtility.SaveAsPrefabAsset(instance, SkeletonPrefabPath);
+        GameObject prefab = PrefabUtility.SaveAsPrefabAsset(instance, skeletonPath);
         Object.DestroyImmediate(instance);
         return prefab;
     }
@@ -395,19 +454,34 @@ public static class AssemblyTableBuilder
             catalog = ScriptableObject.CreateInstance<AssemblyCatalog>();
             AssetDatabase.CreateAsset(catalog, CatalogPath);
         }
-        catalog.robots = new[]
+        RegisterRobot(catalog, new RobotAssemblyEntry
         {
-            new RobotAssemblyEntry
-            {
-                displayName = "SO-101 Follower",
-                description = "11 printed parts and 6 servos",
-                steps = steps,
-                skeletonPrefab = skeletonPrefab
-            }
-        };
+            displayName = "SO-101 Follower",
+            description = "11 printed parts and 6 servos",
+            steps = steps,
+            skeletonPrefab = skeletonPrefab
+        });
+        return catalog;
+    }
+
+    // Adds a robot to the catalog. An entry that already exists only gets its generated data refreshed, so
+    // its name, description, spawn height and position in the list are kept.
+    public static void RegisterRobot(AssemblyCatalog catalog, RobotAssemblyEntry robot)
+    {
+        var robots = new List<RobotAssemblyEntry>(catalog.robots);
+        RobotAssemblyEntry existing = robots.Find(r => r.steps == robot.steps || r.displayName == robot.displayName);
+        if (existing == null)
+        {
+            robots.Add(robot);
+        }
+        else
+        {
+            existing.steps = robot.steps;
+            existing.skeletonPrefab = robot.skeletonPrefab;
+        }
+        catalog.robots = robots.ToArray();
         EditorUtility.SetDirty(catalog);
         AssetDatabase.SaveAssets();
-        return catalog;
     }
 
     static GameObject BuildGhost(Material ghostValid)
@@ -516,28 +590,6 @@ public static class AssemblyTableBuilder
             if (root.name == name) return root.transform;
         }
         return null;
-    }
-
-    // A session left over from an earlier test run spawns a root named "<robot>_Assembly". Remove any that
-    // are not inside the table, so rebuilding always starts clean.
-    static void RemoveStaleSkeletons()
-    {
-        Scene scene = SceneManager.GetActiveScene();
-        var remove = new List<GameObject>();
-        foreach (GameObject root in scene.GetRootGameObjects())
-        {
-            if (root.name.EndsWith("_Assembly")) remove.Add(root);
-        }
-        foreach (GameObject go in remove) Object.DestroyImmediate(go);
-    }
-
-    static void RemoveRoot(string name)
-    {
-        Scene scene = SceneManager.GetActiveScene();
-        foreach (GameObject root in scene.GetRootGameObjects())
-        {
-            if (root.name == name) Object.DestroyImmediate(root);
-        }
     }
 
     static void DisableColliders(Transform root)
