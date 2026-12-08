@@ -610,7 +610,9 @@ public static class AssemblyTestRunner
         int expected = controller.steps.steps.Length;
         Assert(controller.PlacedCount == 0, "expected an empty assembly");
         int binVisuals = 0;
-        foreach (Transform child in controller.binRoot) if (child.Find("Visual") != null) binVisuals++;
+        // Other robots' parts sit in the same bin but are inactive during an arm session.
+        foreach (Transform child in controller.binRoot)
+            if (child.gameObject.activeSelf && child.Find("Visual") != null) binVisuals++;
         Assert(binVisuals == expected, "bin holds " + binVisuals + " visuals, expected " + expected);
         foreach (AssemblyStepDef step in controller.steps.steps)
         {

@@ -834,6 +834,14 @@ public static class SO101Builder
     static void BuildScene(GameObject assemblyPrefab, Dictionary<string, GameObject> prefabs, StringBuilder report)
     {
         EditorSceneManager.SaveOpenScenes();
+        // An existing scene holds hand made work, so it is opened and never regenerated. Its robot and bin
+        // are prefab instances and pick up the rebuilt prefabs on their own.
+        if (File.Exists(ScenePath))
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            report.AppendLine("Scene           : " + ScenePath + " already exists, left as it is");
+            return;
+        }
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
         Light sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);

@@ -1,0 +1,84 @@
+{
+  "parts": [
+    {
+      "id": "MainBoard",
+      "displayName": "Main Board",
+      "parent": "",
+      "x": 0.000769,
+      "y": 0.025022,
+      "z": -0.123257
+    },
+    {
+      "id": "BluetoothModule",
+      "displayName": "Bluetooth Module",
+      "parent": "MainBoard",
+      "x": 0.01271,
+      "y": 0.021822,
+      "z": -0.113287
+    },
+    {
+      "id": "Battery",
+      "displayName": "Battery",
+      "parent": "MainBoard",
+      "x": -0.066306,
+      "y": 0.029497,
+      "z": -0.128169
+    },
+    {
+      "id": "RailLeft",
+      "displayName": "Left Frame Rail",
+      "parent": "MainBoard",
+      "x": -0.062096,
+      "y": 0.013122,
+      "z": -0.019287
+    },
+    {
+      "id": "RailRight",
+      "displayName": "Right Frame Rail",
+      "parent": "MainBoard",
+      "x": 0.063634,
+      "y": 0.013122,
+      "z": -0.019287
+    },
+    {
+      "id": "SensorBoard",
+      "displayName": "Sensor Board",
+      "parent": "RailLeft",
+      "x": 0.000909,
+      "y": 0.015497,
+      "z": 0.161255
+    },
+    {
+      "id": "MotorLeft",
+      "displayName": "Left Gear Motor",
+      "parent": "MainBoard",
+      "x": -0.133887,
+      "y": 0.031997,
+      "z": -0.123419
+    },
+    {
+      "id": "MotorRight",
+      "displayName": "Right Gear Motor",
+      "parent": "MainBoard",
+      "x": 0.134887,
+      "y": 0.031997,
+      "z": -0.123567
+    },
+    {
+      "id": "WheelLeft",
+      "displayName": "Left Wheel",
+      "parent": "MotorLeft",
+      "x": -0.173411,
+      "y": 0.029997,
+      "z": -0.123161
+    },
+    {
+      "id": "WheelRight",
+      "displayName": "Right Wheel",
+      "parent": "MotorRight",
+      "x": 0.173411,
+      "y": 0.029954,
+      "z": -0.123117
+    }
+  ]
+}

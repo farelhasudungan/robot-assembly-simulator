@@ -29,8 +29,13 @@ public static class AssemblyStepsGenerator
 
     public static AssemblySteps Generate()
     {
-        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssemblyPrefabPath);
-        if (prefab == null) throw new FileNotFoundException("Assembly prefab not found: " + AssemblyPrefabPath);
+        return Generate(AssemblyPrefabPath, StepsAssetPath);
+    }
+
+    public static AssemblySteps Generate(string assemblyPrefabPath, string stepsAssetPath)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(assemblyPrefabPath);
+        if (prefab == null) throw new FileNotFoundException("Assembly prefab not found: " + assemblyPrefabPath);
         Transform root = prefab.transform;
 
         var steps = new List<AssemblyStepDef>();
@@ -70,15 +75,16 @@ public static class AssemblyStepsGenerator
         // physical real-world assembly instead of depth-first traversal.
         steps.Sort(CompareAssemblyOrder);
 
-        if (!AssetDatabase.IsValidFolder(StepsFolder))
+        string folder = Path.GetDirectoryName(stepsAssetPath).Replace('\\', '/');
+        if (!AssetDatabase.IsValidFolder(folder))
         {
-            Stl2Mesh.EnsureFolder(StepsFolder);
+            Stl2Mesh.EnsureFolder(folder);
         }
-        var asset = AssetDatabase.LoadAssetAtPath<AssemblySteps>(StepsAssetPath);
+        var asset = AssetDatabase.LoadAssetAtPath<AssemblySteps>(stepsAssetPath);
         if (asset == null)
         {
             asset = ScriptableObject.CreateInstance<AssemblySteps>();
-            AssetDatabase.CreateAsset(asset, StepsAssetPath);
+            AssetDatabase.CreateAsset(asset, stepsAssetPath);
         }
         asset.steps = steps.ToArray();
         EditorUtility.SetDirty(asset);

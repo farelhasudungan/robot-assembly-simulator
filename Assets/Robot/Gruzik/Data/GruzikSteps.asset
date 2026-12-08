@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f50cb263b25c7f3409a85cf496b40d8d, type: 3}
+  m_Name: GruzikSteps
+  m_EditorClassIdentifier: Assembly-CSharp::AssemblySteps
+  steps:
+  - partId: MainBoard
+    displayName: Main Board
+    nodePath: MainBoard
+    parentNodePath: 
+    prerequisitePartIds: []
+    targetLocalPosition: {x: 0.000769, y: 0.025022, z: -0.123257}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: Battery
+    displayName: Battery
+    nodePath: MainBoard/Battery
+    parentNodePath: MainBoard
+    prerequisitePartIds:
+    - MainBoard
+    targetLocalPosition: {x: -0.067075, y: 0.0044749994, z: -0.0049119964}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: BluetoothModule
+    displayName: Bluetooth Module
+    nodePath: MainBoard/BluetoothModule
+    parentNodePath: MainBoard
+    prerequisitePartIds:
+    - MainBoard
+    targetLocalPosition: {x: 0.011941001, y: -0.0032000002, z: 0.009970002}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: MotorLeft
+    displayName: Left Gear Motor
+    nodePath: MainBoard/MotorLeft
+    parentNodePath: MainBoard
+    prerequisitePartIds:
+    - MainBoard
+    targetLocalPosition: {x: -0.134656, y: 0.006974999, z: -0.00016199797}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: MotorRight
+    displayName: Right Gear Motor
+    nodePath: MainBoard/MotorRight
+    parentNodePath: MainBoard
+    prerequisitePartIds:
+    - MainBoard
+    targetLocalPosition: {x: 0.13411799, y: 0.006974999, z: -0.0003099963}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: RailLeft
+    displayName: Left Frame Rail
+    nodePath: MainBoard/RailLeft
+    parentNodePath: MainBoard
+    prerequisitePartIds:
+    - MainBoard
+    targetLocalPosition: {x: -0.062865, y: -0.0119, z: 0.103970006}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: RailRight
+    displayName: Right Frame Rail
+    nodePath: MainBoard/RailRight
+    parentNodePath: MainBoard
+    prerequisitePartIds:
+    - MainBoard
+    targetLocalPosition: {x: 0.062865004, y: -0.0119, z: 0.103970006}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: SensorBoard
+    displayName: Sensor Board
+    nodePath: MainBoard/RailLeft/SensorBoard
+    parentNodePath: MainBoard/RailLeft
+    prerequisitePartIds:
+    - RailLeft
+    - MainBoard
+    targetLocalPosition: {x: 0.063005, y: 0.0023750002, z: 0.180542}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: WheelLeft
+    displayName: Left Wheel
+    nodePath: MainBoard/MotorLeft/WheelLeft
+    parentNodePath: MainBoard/MotorLeft
+    prerequisitePartIds:
+    - MotorLeft
+    - MainBoard
+    targetLocalPosition: {x: -0.039524004, y: -0.0019999985, z: 0.0002579987}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
+  - partId: WheelRight
+    displayName: Right Wheel
+    nodePath: MainBoard/MotorRight/WheelRight
+    parentNodePath: MainBoard/MotorRight
+    prerequisitePartIds:
+    - MotorRight
+    - MainBoard
+    targetLocalPosition: {x: 0.038524, y: -0.0020429995, z: 0.00045000017}
+    targetLocalRotation: {x: 0, y: 0, z: 0, w: 1}
+    jointName: 
+    jointAxis: {x: 0, y: 1, z: 0}
+    jointMinAngle: 0
+    jointMaxAngle: 0
