@@ -834,23 +834,43 @@
 }
 
 .crosshair-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 4px;
+    width: 16px;
+    height: 16px;
+    border-radius: 8px;
     background-color: rgba(250, 244, 232, 0.95);
-    border-width: 2px;
+    border-width: 3px;
     border-color: rgba(42, 49, 61, 0.85);
     transition-property: width, height, background-color, border-color, scale;
     transition-duration: 120ms;
 }
 
 .crosshair-dot-active {
-    width: 16px;
-    height: 16px;
-    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
     background-color: rgba(240, 180, 41, 0.30);
-    border-width: 3px;
+    border-width: 5px;
     border-color: var(--amber);
+}
+
+.part-tooltip-anchor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 50%;
+    margin-bottom: 32px;
+    align-items: center;
+}
+
+.part-tooltip {
+    padding: 8px 18px;
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: rgb(250, 244, 232);
+    background-color: rgba(42, 49, 61, 0.94);
+    border-width: 2px;
+    border-color: var(--amber);
+    border-radius: 10px;
 }
 
 .context-prompt {

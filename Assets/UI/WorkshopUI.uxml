@@ -164,6 +164,11 @@
                 <ui:VisualElement name="crosshair-dot" class="crosshair-dot" picking-mode="Ignore" />
             </ui:VisualElement>
 
+            <!-- Part Name Pop-up (above the crosshair while hovering a part) -->
+            <ui:VisualElement class="part-tooltip-anchor" picking-mode="Ignore">
+                <ui:Label name="part-tooltip" text="" class="part-tooltip hidden" picking-mode="Ignore" />
+            </ui:VisualElement>
+
             <!-- Bottom-Right Simple Borderless Context Prompt (no box or background) -->
             <ui:VisualElement name="context-prompt" class="context-prompt hidden" picking-mode="Ignore">
                 <ui:Label name="context-prompt-key" text="[F]" class="context-prompt-key" picking-mode="Ignore" />

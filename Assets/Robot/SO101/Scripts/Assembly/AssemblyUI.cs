@@ -95,6 +95,7 @@ public class AssemblyUI : MonoBehaviour
 
     // Crosshair, context prompt & toast
     VisualElement crosshairDot;
+    Label partTooltip;
     VisualElement contextPrompt;
     Label contextPromptKey;
     Label contextPromptText;
@@ -383,6 +384,7 @@ public class AssemblyUI : MonoBehaviour
 
         // Crosshair, Context Prompt & Toast
         crosshairDot = root.Q<VisualElement>("crosshair-dot");
+        partTooltip = root.Q<Label>("part-tooltip");
         contextPrompt = root.Q<VisualElement>("context-prompt");
         contextPromptKey = root.Q<Label>("context-prompt-key");
         contextPromptText = root.Q<Label>("context-prompt-text");
@@ -849,6 +851,10 @@ public class AssemblyUI : MonoBehaviour
 
         bool canInteract = gameState == null || gameState.CanControlPlayer;
         SetVisible(crosshairDot, canInteract);
+
+        bool showName = canInteract && hoveredPart != null && controller != null && controller.Active && !controller.IsHolding;
+        if (showName && partTooltip != null) partTooltip.text = controller.DisplayName(hoveredPart.partId);
+        SetVisible(partTooltip, showName);
 
         if (!canInteract)
         {
