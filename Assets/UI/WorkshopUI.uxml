@@ -8,7 +8,7 @@
             <ui:VisualElement class="title-top-row" picking-mode="Ignore">
                 <ui:VisualElement class="title-badge" picking-mode="Ignore">
                     <ui:VisualElement class="icon icon-sun" />
-                    <ui:Label text="DAY 1  ·  BIRTHDAY AFTERNOON" class="title-badge-text" />
+                    <ui:Label text="BIRTHDAY AFTERNOON" class="title-badge-text" />
                 </ui:VisualElement>
             </ui:VisualElement>
 
@@ -53,19 +53,8 @@
             <!-- Top-Left Cozy Status Pill -->
             <ui:VisualElement name="status-bar" class="status-bar" picking-mode="Ignore">
                 <ui:VisualElement class="status-segment" picking-mode="Ignore">
-                    <ui:VisualElement class="icon icon-sun" />
-                    <ui:Label name="hud-day" text="Day 1" class="status-value" />
-                    <ui:Label name="hud-day-tag" text="Birthday" class="status-sub" />
-                </ui:VisualElement>
-                <ui:VisualElement class="status-sep" picking-mode="Ignore" />
-                <ui:VisualElement class="status-segment" picking-mode="Ignore">
                     <ui:VisualElement class="icon icon-clock" />
                     <ui:Label name="hud-clock" text="2:30 PM" class="status-value" />
-                </ui:VisualElement>
-                <ui:VisualElement class="status-sep" picking-mode="Ignore" />
-                <ui:VisualElement class="status-segment" picking-mode="Ignore">
-                    <ui:VisualElement class="icon icon-coin" />
-                    <ui:Label name="hud-money" text="$120" class="status-value" />
                 </ui:VisualElement>
                 <ui:VisualElement class="status-sep" picking-mode="Ignore" />
                 <ui:VisualElement class="status-segment status-segment-last" picking-mode="Ignore">
@@ -220,7 +209,7 @@
                         <ui:Label text="Workshop Paused" class="modal-title" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Label name="pause-status" text="Day 1 · Sunlit Maker's Basement" class="modal-subtitle" />
+                <ui:Label name="pause-status" text="Sunlit Maker's Basement" class="modal-subtitle" />
 
                 <ui:VisualElement class="pause-stack">
                     <ui:Button name="btn-pause-resume" text="Resume Workshop" class="btn btn-primary pause-btn" />

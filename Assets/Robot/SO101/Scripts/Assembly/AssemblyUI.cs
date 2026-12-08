@@ -52,10 +52,7 @@ public class AssemblyUI : MonoBehaviour
     VisualElement titlePromptPill;
 
     // HUD status bar
-    Label hudDay;
-    Label hudDayTag;
     Label hudClock;
-    Label hudMoney;
     VisualElement hudEnergyFill;
     Label hudEnergyPct;
 
@@ -109,7 +106,6 @@ public class AssemblyUI : MonoBehaviour
     Button btnCatalogClose;
 
     // Pause Modal
-    Label pauseStatus;
     Button btnPauseResume;
     Button btnPauseSettings;
     Button btnPauseRestart;
@@ -199,7 +195,7 @@ public class AssemblyUI : MonoBehaviour
 
         BuildCatalogCards();
         BuildJointSliders();
-        SetWorkshopStatus(1, "Birthday", "2:30 PM", 120, 1f);
+        SetWorkshopStatus("2:30 PM", 1f);
         RefreshAll();
     }
 
@@ -329,10 +325,7 @@ public class AssemblyUI : MonoBehaviour
         if (btnTitleQuit != null) btnTitleQuit.clicked += () => { PlayUiSound("click"); gameState?.QuitGame(); };
 
         // Status Bar
-        hudDay = root.Q<Label>("hud-day");
-        hudDayTag = root.Q<Label>("hud-day-tag");
         hudClock = root.Q<Label>("hud-clock");
-        hudMoney = root.Q<Label>("hud-money");
         hudEnergyFill = root.Q<VisualElement>("hud-energy-fill");
         hudEnergyPct = root.Q<Label>("hud-energy-pct");
 
@@ -401,7 +394,6 @@ public class AssemblyUI : MonoBehaviour
         if (btnCatalogClose != null) btnCatalogClose.clicked += OnCatalogCloseClicked;
 
         // Pause Modal
-        pauseStatus = root.Q<Label>("pause-status");
         btnPauseResume = root.Q<Button>("btn-pause-resume");
         btnPauseSettings = root.Q<Button>("btn-pause-settings");
         btnPauseRestart = root.Q<Button>("btn-pause-restart");
@@ -467,16 +459,12 @@ public class AssemblyUI : MonoBehaviour
         RefreshCrosshairAndPrompt();
     }
 
-    public void SetWorkshopStatus(int day, string dayTag, string clock, int money, float energyNormalized)
+    public void SetWorkshopStatus(string clock, float energyNormalized)
     {
-        if (hudDay != null) hudDay.text = "Day " + day;
-        if (hudDayTag != null) hudDayTag.text = dayTag ?? string.Empty;
         if (hudClock != null) hudClock.text = clock ?? string.Empty;
-        if (hudMoney != null) hudMoney.text = "$" + money;
         float clamped = Mathf.Clamp01(energyNormalized);
         if (hudEnergyFill != null) hudEnergyFill.style.width = Length.Percent(clamped * 100f);
         if (hudEnergyPct != null) hudEnergyPct.text = Mathf.RoundToInt(clamped * 100f) + "%";
-        if (pauseStatus != null) pauseStatus.text = "Day " + day + " · " + clock + " · $" + money;
     }
 
     public void SetBlueprintExpanded(bool expanded)
