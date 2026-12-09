@@ -13,7 +13,8 @@ public enum WorkshopModal
 {
     None = 0,
     Catalog = 1,
-    Settings = 2
+    Settings = 2,
+    Guide = 3
 }
 
 // Single-owner state machine for the Robot Workshop game shell:

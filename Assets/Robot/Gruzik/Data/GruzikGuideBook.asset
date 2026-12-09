@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c2e9a41d3b84f6a9e15b0c8a4d2f613, type: 3}
+  m_Name: GruzikGuideBook
+  m_EditorClassIdentifier: Assembly-CSharp::AssemblyGuideBook
+  bookTitle: "Line Follower Robot"
+  subtitle: "Sense, decide, act: build a robot that follows a line"
+  introduction: "A line follower is a small mobile robot that drives along a black line on a light floor. It uses the three parts of every robot: sensors that look at the line, a controller (the main board) that decides what to do, and actuators (two motors) that steer. If the line drifts to the left, the robot slows its left wheel and speeds up its right wheel to turn back onto it."
+  learningGoals:
+  - "Name the sense - decide - act loop found in every robot."
+  - "Explain how infrared sensors tell black from white."
+  - "Understand differential drive: steering with two wheels at different speeds."
+  - "Describe what the battery, motor driver and Bluetooth module do."
+  beforeYouStart:
+  - "Walk to the workbench and press F, then choose Line Follower."
+  - "Parts wait on the Parts Bench. Look at one and hold LMB to pick it up."
+  - "Turn a held part with Q / E (15 degrees per press)."
+  - "Move it to the green ghost on the robot and release LMB to snap it."
+  - "Stuck? Press H to highlight the next part, or Ctrl+Z to undo."
+  pages:
+  - partId: MainBoard
+    whatItIs: "The main circuit board (PCB). It is the brain of the robot, with a microcontroller and the motor driver, and it also works as the chassis that holds everything together."
+    howToAttach: "Place the Main Board in the middle of the assembly mat. Every other part connects to it."
+    whyItMatters: "Using the circuit board as the body keeps the robot light and small. A light robot speeds up and turns faster, which matters in line-follower races."
+    tip: "The microcontroller runs a loop many times per second: read sensors, decide, set motor speeds."
+  - partId: Battery
+    whatItIs: "The rechargeable battery that powers the board, the sensors and both motors."
+    howToAttach: "Fit it onto the Main Board where the ghost shows."
+    whyItMatters: "Mobile robots carry their own energy. Heavy batteries last longer but make the robot slower, so engineers balance weight against run time."
+    tip: "Low battery voltage makes motors weaker, so the robot may drive differently when the battery is low."
+  - partId: BluetoothModule
+    whatItIs: "A small wireless module that lets the robot talk to a phone or a computer."
+    howToAttach: "Plug it into its place on the Main Board."
+    whyItMatters: "Wireless control lets you start and stop the robot, change its speed or tune its settings without plugging in a cable."
+    tip: "Tuning over Bluetooth is much faster than re-uploading the program each time."
+  - partId: MotorLeft
+    whatItIs: "The left gear motor: a small DC motor with a gearbox that drives the left wheel."
+    howToAttach: "Mount it on the left side of the Main Board with the shaft pointing outward."
+    whyItMatters: "A gearbox trades speed for force (torque). The motor spins very fast, and the gears slow it down so it is strong enough to push the robot."
+    tip: "The motor driver on the board controls speed with PWM: switching the power on and off very quickly."
+  - partId: MotorRight
+    whatItIs: "The right gear motor, the mirror of the left one. It drives the right wheel."
+    howToAttach: "Mount it on the right side of the Main Board, shaft pointing outward."
+    whyItMatters: "Two independent motors give differential drive: same speed = straight, different speeds = turn. There is no steering wheel."
+    tip: "Left motor faster than right motor = the robot turns right."
+  - partId: RailLeft
+    whatItIs: "The left frame rail: a thin, stiff bar that reaches forward from the main board."
+    howToAttach: "Attach it to the left front of the Main Board."
+    whyItMatters: "The rails hold the sensor board out in front of the wheels. Seeing the line early gives the robot more time to react."
+    tip: "Longer rails see further ahead but make the robot harder to turn."
+  - partId: RailRight
+    whatItIs: "The right frame rail, the partner of the left rail."
+    howToAttach: "Attach it to the right front of the Main Board."
+    whyItMatters: "Two rails make a stiff frame, so the sensors stay at the same height above the floor. Sensor height changes the readings."
+    tip: "A frame that bends gives noisy sensor data."
+  - partId: SensorBoard
+    whatItIs: "A row of infrared (IR) sensors that look down at the floor."
+    howToAttach: "Fix it across the front ends of the frame rails, sensors facing down."
+    whyItMatters: "Each sensor shines IR light and measures how much bounces back. A white floor reflects a lot, a black line reflects little. Comparing the sensors tells the robot where the line is: left, center or right."
+    tip: "More sensors in a row = a more precise idea of where the line is."
+  - partId: WheelLeft
+    whatItIs: "The left wheel with a rubber tyre."
+    howToAttach: "Push it onto the shaft of the Left Gear Motor."
+    whyItMatters: "Rubber tyres give grip (friction). Without enough grip the wheels slip, and the robot does not move the way the program expects."
+    tip: "Wheel size changes speed: bigger wheels drive further per turn."
+  - partId: WheelRight
+    whatItIs: "The right wheel with a rubber tyre."
+    howToAttach: "Push it onto the shaft of the Right Gear Motor. This is the last part!"
+    whyItMatters: "Both wheels must be the same size. If one is bigger, the robot drifts to one side even at equal motor speeds."
+    tip: "When this snaps in, the line follower is complete."
+  finalTitle: "How It Follows the Line"
+  finalText: "Your line follower is complete! When it runs, it repeats one loop many times per second: the IR sensors read the floor (sense), the main board works out how far the line is from the center (decide), and it sets a different speed for each motor (act). Smooth line followers use a PID controller, which steers harder the further the robot drifts from the line."
+  finalChecklist:
+  - "Sense: IR sensors measure light reflected from the floor."
+  - "Decide: the main board finds the line position and computes the error."
+  - "Act: the motor driver sets left and right wheel speeds."
+  - "Line on the left = slow the left wheel, speed up the right wheel."
+  - "Challenge: why does a robot that reacts too strongly wobble on a straight line?"

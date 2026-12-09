@@ -1,0 +1,123 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c2e9a41d3b84f6a9e15b0c8a4d2f613, type: 3}
+  m_Name: SO101GuideBook
+  m_EditorClassIdentifier: Assembly-CSharp::AssemblyGuideBook
+  bookTitle: "SO-101 Robot Arm"
+  subtitle: "Build a six-axis robotic arm, one joint at a time"
+  introduction: "The SO-101 is an open-source desktop robot arm made of 3D printed parts and 6 smart servo motors. Like a human arm, it has a shoulder, an elbow, a wrist and a hand (the gripper). Each servo turns one joint, so the arm has 6 degrees of freedom: it can reach a point in space and also choose how its hand is turned when it gets there."
+  learningGoals:
+  - "Name the main links and joints of a serial robot arm."
+  - "Explain what a servo motor does and why each joint needs one."
+  - "Understand why parts must be built from the base outward (a kinematic chain)."
+  - "Describe how 6 joints give the arm 6 degrees of freedom."
+  beforeYouStart:
+  - "Walk to the workbench and press F, then choose SO-101 Follower."
+  - "Parts wait on the Parts Bench. Look at one and hold LMB to pick it up."
+  - "Turn a held part with Q / E (15 degrees per press)."
+  - "Move it to the green ghost on the arm and release LMB to snap it."
+  - "Stuck? Press H to highlight the next part, or Ctrl+Z to undo."
+  pages:
+  - partId: Base
+    whatItIs: "The base is the foot of the robot. It is the heavy, flat part that stands on the table and carries every other part of the arm."
+    howToAttach: "Pick up the Base from the Parts Bench and place it in the middle of the assembly mat. Turn it with Q / E until it lines up with the ghost, then release."
+    whyItMatters: "Every robot arm needs a fixed reference point. All movement is measured from the base, so it is always the first link of the kinematic chain."
+    tip: "A wide, stable base stops the arm from tipping over when it reaches far."
+  - partId: BaseMotorHolder
+    whatItIs: "A printed bracket that sits inside the base and holds the first servo in the correct position."
+    howToAttach: "Drop it into the base so it sits flat on the floor of the base."
+    whyItMatters: "Motor holders keep servos aligned with the joint axis. If a servo is crooked, the joint wobbles and loses accuracy."
+    tip: "In real life this part is fixed with small screws through the base."
+  - partId: WaveShareMountingPlate
+    whatItIs: "A small plate on the base for the Waveshare servo driver board, the electronics that talk to all 6 servos."
+    howToAttach: "Fit the plate onto the side of the base, matching the ghost outline."
+    whyItMatters: "The driver board sends commands from the computer to every servo over one shared data cable (a serial bus). Mounting it on the base keeps the wires short and away from moving parts."
+    tip: "Good cable management is part of good robot design."
+  - partId: ServoBase
+    whatItIs: "The first servo motor. It turns the whole arm left and right like a turntable. This joint is called shoulder pan."
+    howToAttach: "Place the servo into the Base Motor Holder with its output shaft pointing up."
+    whyItMatters: "A servo is a motor with a built-in gearbox, position sensor and controller. You tell it an angle and it holds that angle. That is why robot arms use servos instead of plain motors."
+    tip: "The shaft of this servo is the rotation axis of joint 1."
+  - partId: RotationPitch
+    whatItIs: "The rotating shoulder block. It sits on top of the base servo and turns with it."
+    howToAttach: "Set it on top of the base so it connects to the base servo shaft."
+    whyItMatters: "This is the first moving link. When the base servo turns, this part and everything built on it rotates around the vertical axis (joint 1: shoulder pan)."
+    tip: "After it snaps, everything you add next will move with it."
+  - partId: MotorHolderBase
+    whatItIs: "A bracket on the shoulder block that holds the shoulder lift servo."
+    howToAttach: "Attach it to the Rotation Pitch part, following the ghost."
+    whyItMatters: "Each new joint needs its own motor mount. This one positions the second servo sideways, so it can lift the arm up and down."
+    tip: "Notice the servo will lie on its side here: the axis changes from vertical to horizontal."
+  - partId: ServoShoulderLift
+    whatItIs: "The second servo. It raises and lowers the whole arm. This joint is called shoulder lift."
+    howToAttach: "Place it into the Motor Holder Base on the shoulder block."
+    whyItMatters: "This servo carries the heaviest load, because it lifts the upper arm, forearm, wrist and gripper together. The further the load, the more torque it needs (torque = force x distance)."
+    tip: "Shoulder servos often need stronger gears than wrist servos."
+  - partId: UpperArm
+    whatItIs: "The long link between the shoulder and the elbow, like your upper arm bone."
+    howToAttach: "Connect it to the shoulder lift servo on the shoulder block."
+    whyItMatters: "The length of each link decides how far the arm can reach. The set of all points the gripper can reach is called the workspace."
+    tip: "Joint 2 (shoulder lift) now moves this link up and down."
+  - partId: ServoElbow
+    whatItIs: "The third servo, at the end of the upper arm. It bends the elbow."
+    howToAttach: "Fit it into the top end of the Upper Arm."
+    whyItMatters: "Notice the order: a motor is always mounted on the link before the joint it moves. The upper arm carries the elbow servo, which then moves the forearm."
+    tip: "This order is why you cannot place the elbow before the upper arm."
+  - partId: UnderArm
+    whatItIs: "The forearm link, from the elbow to the wrist."
+    howToAttach: "Connect it to the elbow servo at the end of the Upper Arm."
+    whyItMatters: "Shoulder lift and elbow flex work together like your own arm: by combining the two angles, the arm can move the wrist closer or further and higher or lower."
+    tip: "Joint 3 (elbow flex) now moves this link."
+  - partId: MotorHolderWrist
+    whatItIs: "A bracket at the end of the forearm that holds the wrist servo."
+    howToAttach: "Attach it to the far end of the Under Arm."
+    whyItMatters: "The wrist motors are placed close to the end of the arm. Keeping them small and light reduces the load on the shoulder and elbow servos."
+    tip: "Lighter parts at the tip = faster and more efficient arm."
+  - partId: ServoWrist
+    whatItIs: "The fourth servo. It tilts the wrist up and down. This joint is called wrist flex."
+    howToAttach: "Place it into the Motor Holder Wrist."
+    whyItMatters: "The first three joints decide where the hand is. The wrist joints decide how the hand is pointed (its orientation)."
+    tip: "Position + orientation together are called the pose of the gripper."
+  - partId: WristRollPitch
+    whatItIs: "The wrist link that tilts with the wrist flex servo and carries the wrist roll servo."
+    howToAttach: "Connect it to the wrist servo at the end of the forearm."
+    whyItMatters: "This link turns the hand up or down, so the gripper can approach an object from above or from the front."
+    tip: "Joint 4 (wrist flex) now moves this link."
+  - partId: ServoWristRoll
+    whatItIs: "The fifth servo. It twists the hand, like turning a door knob. This joint is called wrist roll."
+    howToAttach: "Fit it into the Wrist Roll Pitch part."
+    whyItMatters: "Roll lets the gripper match the angle of an object, for example turning to pick up a pencil lying sideways."
+    tip: "Try turning your own wrist: that is a roll joint."
+  - partId: WristRollFollower
+    whatItIs: "The hand body. It turns with the wrist roll servo and includes the fixed jaw of the gripper."
+    howToAttach: "Connect it to the wrist roll servo shaft."
+    whyItMatters: "This is the base of the end effector, the tool at the end of a robot arm. Robots can carry different end effectors: grippers, suction cups, welding torches or pens."
+    tip: "Joint 5 (wrist roll) now spins this part."
+  - partId: ServoGripper
+    whatItIs: "The sixth and last servo. It opens and closes the gripper."
+    howToAttach: "Place it into the hand body (Wrist Roll Follower)."
+    whyItMatters: "A gripper servo controls how wide the jaw opens. Real robots also limit its force so they do not crush soft objects."
+    tip: "6 servos = 6 joints = 6 degrees of freedom (counting the gripper)."
+  - partId: MovingJaw
+    whatItIs: "The moving finger of the gripper. It closes against the fixed jaw to hold objects."
+    howToAttach: "Connect it to the gripper servo. This is the last part!"
+    whyItMatters: "A two-finger (parallel) gripper is the most common robot hand because it is simple and can hold many shapes."
+    tip: "When this snaps in, the arm is complete. Press Tab to test the joints."
+  finalTitle: "Test & Learn"
+  finalText: "Your SO-101 is complete! Press Tab to open the Joint Test Bench and move each joint with the sliders. Watch which links move for each joint: a joint moves every part built after it, but never the parts before it. This is called a kinematic chain, and it is the same idea used by industrial robots in car factories."
+  finalChecklist:
+  - "Shoulder Pan: turn the whole arm left and right."
+  - "Shoulder Lift + Elbow Flex: reach forward and up."
+  - "Wrist Flex + Wrist Roll: point the gripper in a new direction."
+  - "Gripper Jaw: open and close the hand."
+  - "Press Zero Pose to return every joint to 0 degrees."
+  - "Challenge: make the gripper point straight down at the table."

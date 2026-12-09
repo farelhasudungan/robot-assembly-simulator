@@ -18,8 +18,10 @@ MonoBehaviour:
     steps: {fileID: 11400000, guid: 57628541acc0c14478734bdb72d078c0, type: 2}
     skeletonPrefab: {fileID: 674770186491829228, guid: d6f51a28a2ddf604baad31754f6e4496, type: 3}
     spawnHeightOffset: 0
+    guideBook: {fileID: 11400000, guid: 3a8d1f60b2c94e7d8f45a1e9c0b7d254, type: 2}
   - displayName: Line Follower
     description: Sensors read the line, the board decides, the motors steer
     steps: {fileID: 11400000, guid: fb6aec5f932130341a4f2f6c3f28bdb4, type: 2}
     skeletonPrefab: {fileID: 6888756388965557735, guid: 7b0d666b5c8533947bb9257135a49b6e, type: 3}
     spawnHeightOffset: -0.016
+    guideBook: {fileID: 11400000, guid: 9e4b2c71a5d84f03b6c2d8e1f0a39c87, type: 2}

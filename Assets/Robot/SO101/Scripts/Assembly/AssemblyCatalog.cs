@@ -13,6 +13,8 @@ public class RobotAssemblyEntry
     public GameObject skeletonPrefab;
     [Tooltip("Height added to the spawn point, so a robot with a different base rests on the table.")]
     public float spawnHeightOffset;
+    [Tooltip("Educational guide book shown in the Guide Book modal ([G]) for this robot.")]
+    public AssemblyGuideBook guideBook;
 }
 
 [CreateAssetMenu(menuName = "SO101/Robot Assembly Catalog", fileName = "RobotAssemblyCatalog")]

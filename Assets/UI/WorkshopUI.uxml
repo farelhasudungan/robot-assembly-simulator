@@ -73,6 +73,10 @@
                         <ui:Label text="[B]" class="quick-chip-key" picking-mode="Ignore" />
                         <ui:Label text="Blueprint" class="quick-chip-label" picking-mode="Ignore" />
                     </ui:Button>
+                    <ui:Button name="chip-guide" class="quick-chip">
+                        <ui:Label text="[G]" class="quick-chip-key" picking-mode="Ignore" />
+                        <ui:Label text="Guide Book" class="quick-chip-label" picking-mode="Ignore" />
+                    </ui:Button>
                     <ui:Button name="chip-pause" class="quick-chip">
                         <ui:Label text="[ESC]" class="quick-chip-key" picking-mode="Ignore" />
                         <ui:Label text="Menu" class="quick-chip-label" picking-mode="Ignore" />
@@ -189,7 +193,7 @@
 
                 <ui:VisualElement class="catalog-tip-box">
                     <ui:VisualElement class="icon icon-lightbulb" />
-                    <ui:Label text="Tip: Pick parts from the Parts Bench on your left, rotate with Q / E, and press H anytime to highlight the next piece." class="catalog-tip-text" />
+                    <ui:Label text="Tip: Read the Guide Book first to learn what each part does. Pick parts from the Parts Bench, rotate with Q / E, and press H anytime to highlight the next piece." class="catalog-tip-text" />
                 </ui:VisualElement>
 
                 <ui:VisualElement class="divider" />
@@ -286,7 +290,7 @@
 
                         <ui:VisualElement class="divider" />
                         <ui:Label text="SHORTCUTS" class="settings-section-title" />
-                        <ui:Label text="WASD + Shift: Walk / Run&#10;Space: Jump  ·  C: Crouch&#10;RMB / Wheel: Inspect Zoom&#10;LMB: Pick Up &amp; Snap Part&#10;Q / E: Rotate Held Part 15°&#10;F: Workbench  ·  B/Tab: Blueprint  ·  H: Hint" class="setting-help" />
+                        <ui:Label text="WASD + Shift: Walk / Run&#10;Space: Jump  ·  C: Crouch&#10;RMB / Wheel: Inspect Zoom&#10;LMB: Pick Up &amp; Snap Part&#10;Q / E: Rotate Held Part 15°&#10;F: Workbench  ·  B/Tab: Blueprint  ·  H: Hint&#10;G: Guide Book  ·  Left / Right: Turn Page" class="setting-help" />
                     </ui:VisualElement>
                 </ui:VisualElement>
 
@@ -294,6 +298,52 @@
                     <ui:Button name="btn-settings-defaults" text="Reset Defaults" class="btn" />
                     <ui:Button name="btn-settings-back" text="Done" class="btn btn-primary" />
                 </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ==================== ASSEMBLY GUIDE BOOK MODAL ==================== -->
+        <!-- Open book: contents on the left page, the selected page on the right. Filled by AssemblyGuideBookView. -->
+        <ui:VisualElement name="guide-modal" class="modal-scrim hidden">
+            <ui:VisualElement class="guide-book">
+                <ui:VisualElement class="guide-topbar">
+                    <ui:VisualElement class="modal-title-group">
+                        <ui:VisualElement class="icon icon-lg icon-checklist guide-topbar-icon" />
+                        <ui:Label text="Assembly Guide Book" class="guide-topbar-title" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="guide-robot-tabs" class="guide-robot-tabs" />
+                    <ui:Button name="btn-guide-close" text="Close [G]" class="btn btn-compact btn-no-shrink" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="guide-spread">
+                    <!-- Left page: cover info and table of contents -->
+                    <ui:VisualElement class="guide-page guide-page-left">
+                        <ui:Label name="guide-book-title" text="Robot" class="guide-book-title" />
+                        <ui:Label name="guide-book-subtitle" text="" class="guide-book-subtitle" />
+                        <ui:Label text="CONTENTS" class="guide-caption" />
+                        <ui:ScrollView name="guide-toc" class="guide-toc blueprint-scroll" />
+                        <ui:Label name="guide-progress" text="" class="guide-progress" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="guide-spine" picking-mode="Ignore" />
+
+                    <!-- Right page: the open chapter -->
+                    <ui:VisualElement class="guide-page guide-page-right">
+                        <ui:VisualElement class="guide-page-head">
+                            <ui:Label name="guide-page-kicker" text="OVERVIEW" class="guide-page-kicker" />
+                            <ui:Label name="guide-page-status" text="" class="guide-status hidden" />
+                        </ui:VisualElement>
+                        <ui:Label name="guide-page-title" text="" class="guide-page-title" />
+                        <ui:ScrollView name="guide-page-body" class="guide-page-body blueprint-scroll" />
+                        <ui:VisualElement class="guide-footer">
+                            <ui:Button name="btn-guide-prev" text="&lt; Prev" class="btn btn-compact guide-nav-btn" />
+                            <ui:Label name="guide-page-number" text="1 / 1" class="guide-page-number" />
+                            <ui:Button name="btn-guide-current" text="Go to My Step" class="btn btn-compact btn-primary guide-nav-btn" />
+                            <ui:Button name="btn-guide-next" text="Next &gt;" class="btn btn-compact guide-nav-btn guide-nav-btn-last" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:Label text="Left / Right arrows turn pages  ·  G or ESC closes the book" class="guide-help" />
             </ui:VisualElement>
         </ui:VisualElement>
 

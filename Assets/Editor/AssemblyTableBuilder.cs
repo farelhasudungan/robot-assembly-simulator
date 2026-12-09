@@ -459,7 +459,8 @@ public static class AssemblyTableBuilder
             displayName = "SO-101 Follower",
             description = "11 printed parts and 6 servos",
             steps = steps,
-            skeletonPrefab = skeletonPrefab
+            skeletonPrefab = skeletonPrefab,
+            guideBook = AssetDatabase.LoadAssetAtPath<AssemblyGuideBook>("Assets/Robot/SO101/Data/SO101GuideBook.asset")
         });
         return catalog;
     }
@@ -478,6 +479,8 @@ public static class AssemblyTableBuilder
         {
             existing.steps = robot.steps;
             existing.skeletonPrefab = robot.skeletonPrefab;
+            // A guide book picked by hand in the Inspector is kept.
+            if (existing.guideBook == null) existing.guideBook = robot.guideBook;
         }
         catalog.robots = robots.ToArray();
         EditorUtility.SetDirty(catalog);
