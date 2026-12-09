@@ -116,3 +116,23 @@ InitTestScene*.unity*
 #Additional
 .agents
 skills-lock.json
+
+# Claude Code: personal, machine-specific files.
+# .mcp.json (Unity MCP server config) stays tracked so the whole team shares it.
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+
+# Python caches from the Tools/ scripts
+__pycache__/
+*.py[cod]
+.venv/
+
+# Editor workspace folders
+.vscode/
+.idea/
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+desktop.ini
