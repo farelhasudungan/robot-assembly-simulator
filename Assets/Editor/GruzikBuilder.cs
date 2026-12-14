@@ -78,7 +78,8 @@ public static class GruzikBuilder
             description = "Sensors read the line, the board decides, the motors steer",
             steps = steps,
             skeletonPrefab = skeleton,
-            spawnHeightOffset = SpawnHeightOffset
+            spawnHeightOffset = SpawnHeightOffset,
+            guideBook = AssetDatabase.LoadAssetAtPath<AssemblyGuideBook>("Assets/Robot/Gruzik/Data/GruzikGuideBook.asset")
         });
 
         FillBin(bin, table.Find("TableTop").GetComponent<Renderer>().bounds, prefabs);

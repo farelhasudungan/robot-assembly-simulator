@@ -29,6 +29,8 @@ public class AssemblyUI : MonoBehaviour
     public VisualElement Root { get { return root; } }
     public WorkshopSettings Settings { get { return settings; } }
     public bool BlueprintExpanded { get { return blueprintExpanded; } }
+    public bool GuideOpen { get { return gameState != null && gameState.ActiveModal == WorkshopModal.Guide; } }
+    public AssemblyGuideBookView GuideView { get { return guideView; } }
     public int JointControlCount { get { return jointSliders.Count; } }
 
     readonly WorkshopSettings settings = new WorkshopSettings();
@@ -42,6 +44,7 @@ public class AssemblyUI : MonoBehaviour
     VisualElement catalogModal;
     VisualElement pauseModal;
     VisualElement settingsModal;
+    VisualElement guideModal;
     VisualElement fadeOverlay;
 
     // Title screen
@@ -58,6 +61,7 @@ public class AssemblyUI : MonoBehaviour
 
     // HUD top-right & compact step card
     Button chipBlueprint;
+    Button chipGuide;
     Button chipPause;
     VisualElement stepMiniCard;
     Label miniRobotName;
@@ -137,6 +141,10 @@ public class AssemblyUI : MonoBehaviour
     }
     readonly List<StepRowWidgets> stepRows = new List<StepRowWidgets>();
     string builtStepsKey;
+
+    // Guide Book modal ([G]); returns to the catalog when it was opened from there.
+    AssemblyGuideBookView guideView;
+    bool guideReturnToCatalog;
 
     bool wired;
     bool blueprintExpanded;
@@ -252,6 +260,22 @@ public class AssemblyUI : MonoBehaviour
             return;
         }
 
+        // Guide Book open: G / Escape close it, arrow keys turn pages.
+        if (gameState.ActiveModal == WorkshopModal.Guide)
+        {
+            if (input.PausePressed || input.GuidePressed) CloseGuide();
+            else if (input.PagePrevPressed) guideView?.Prev();
+            else if (input.PageNextPressed) guideView?.Next();
+            return;
+        }
+
+        // G in the robot catalog opens the guide of the first kit, so it can be read before building.
+        if (gameState.ActiveModal == WorkshopModal.Catalog && input.GuidePressed)
+        {
+            OpenGuide(true);
+            return;
+        }
+
         // Escape cleanly pops modals, closes unlocked drawer cursor, or toggles Pause.
         if (input.PausePressed)
         {
@@ -270,6 +294,12 @@ public class AssemblyUI : MonoBehaviour
         // Playing shortcuts: B / Tab toggle Blueprint Drawer (or cursor for Joint Bench), H highlights next part.
         if (gameState.State == WorkshopGameState.Playing && gameState.ActiveModal == WorkshopModal.None)
         {
+            if (input.GuidePressed)
+            {
+                OpenGuide(false);
+                return;
+            }
+
             if (input.BlueprintPressed && controller != null && controller.Active)
             {
                 SetBlueprintExpanded(!blueprintExpanded);
@@ -310,6 +340,7 @@ public class AssemblyUI : MonoBehaviour
         catalogModal = root.Q<VisualElement>("catalog-modal");
         pauseModal = root.Q<VisualElement>("pause-modal");
         settingsModal = root.Q<VisualElement>("settings-modal");
+        guideModal = root.Q<VisualElement>("guide-modal");
         fadeOverlay = root.Q<VisualElement>("fade-overlay");
 
         // Title Screen
@@ -331,6 +362,7 @@ public class AssemblyUI : MonoBehaviour
 
         // Top-Right Chips & Compact Step Pill
         chipBlueprint = root.Q<Button>("chip-blueprint");
+        chipGuide = root.Q<Button>("chip-guide");
         chipPause = root.Q<Button>("chip-pause");
         stepMiniCard = root.Q<VisualElement>("step-mini-card");
         miniRobotName = root.Q<Label>("mini-robot-name");
@@ -341,6 +373,7 @@ public class AssemblyUI : MonoBehaviour
         btnExpandBlueprint = root.Q<Button>("btn-expand-blueprint");
 
         if (chipBlueprint != null) chipBlueprint.clicked += () => SetBlueprintExpanded(!blueprintExpanded);
+        if (chipGuide != null) chipGuide.clicked += () => OpenGuide(false);
         if (chipPause != null) chipPause.clicked += () => { PlayUiSound("open"); gameState?.PauseGame(); };
         if (btnExpandBlueprint != null) btnExpandBlueprint.clicked += () => SetBlueprintExpanded(true);
 
@@ -392,6 +425,14 @@ public class AssemblyUI : MonoBehaviour
 
         if (btnCatalogClear != null) btnCatalogClear.clicked += OnCatalogClearClicked;
         if (btnCatalogClose != null) btnCatalogClose.clicked += OnCatalogCloseClicked;
+
+        // Guide Book Modal
+        if (guideModal != null)
+        {
+            guideView = new AssemblyGuideBookView(station, controller, PlayUiSound);
+            guideView.Bind(root);
+            if (guideView.CloseButton != null) guideView.CloseButton.clicked += CloseGuide;
+        }
 
         // Pause Modal
         btnPauseResume = root.Q<Button>("btn-pause-resume");
@@ -478,6 +519,35 @@ public class AssemblyUI : MonoBehaviour
         RefreshAssemblyHud();
     }
 
+    // Opens the Guide Book. robotIndex -1 picks the robot on the workbench (or the first kit) and jumps to
+    // the player's next step; fromCatalog makes closing the book return to the robot catalog.
+    public void OpenGuide(bool fromCatalog = false, int robotIndex = -1)
+    {
+        if (gameState == null || guideView == null || station == null || station.catalog == null || station.catalog.Count == 0) return;
+        if (gameState.IsTransitioning || gameState.State == WorkshopGameState.Title || gameState.State == WorkshopGameState.Paused) return;
+        if (gameState.ActiveModal == WorkshopModal.Settings || gameState.ActiveModal == WorkshopModal.Guide) return;
+
+        blueprintExpanded = false;
+        guideReturnToCatalog = fromCatalog || gameState.ActiveModal == WorkshopModal.Catalog;
+        if (gameState.ActiveModal == WorkshopModal.Catalog) station.NotifyPanelClosedExternally();
+
+        int index = robotIndex >= 0 ? robotIndex : Mathf.Max(0, ActiveRobotIndex());
+        guideView.Open(index, robotIndex < 0 || robotIndex == ActiveRobotIndex());
+        PlayUiSound("open");
+        gameState.OpenModal(WorkshopModal.Guide);
+        RefreshAssemblyHud();
+    }
+
+    public void CloseGuide()
+    {
+        if (gameState == null || gameState.ActiveModal != WorkshopModal.Guide) return;
+        PlayUiSound("close");
+        bool backToCatalog = guideReturnToCatalog;
+        guideReturnToCatalog = false;
+        gameState.CloseModal();
+        if (backToCatalog && station != null) station.OpenPanel();
+    }
+
     public enum ToastKind { Info, Success, Error }
 
     public void ShowToast(string message, ToastKind kind = ToastKind.Info, float duration = 3.6f)
@@ -562,7 +632,18 @@ public class AssemblyUI : MonoBehaviour
             startBtn.text = active ? "Rebuild Kit" : "Start Build";
             startBtn.AddToClassList("btn");
             startBtn.AddToClassList("btn-primary");
-            card.Add(startBtn);
+
+            var guideBtn = new Button(() => OpenGuide(true, index));
+            guideBtn.text = "Read Guide";
+            guideBtn.AddToClassList("btn");
+            guideBtn.AddToClassList("btn-compact");
+            guideBtn.AddToClassList("robot-entry-guide-btn");
+
+            var actions = new VisualElement();
+            actions.AddToClassList("robot-entry-actions");
+            actions.Add(startBtn);
+            actions.Add(guideBtn);
+            card.Add(actions);
 
             catalogList.Add(card);
         }
@@ -681,6 +762,7 @@ public class AssemblyUI : MonoBehaviour
             ShowToast(controller.HasJoints ? done + " Press Tab to test joints." : done, ToastKind.Success, 5f);
         }
 
+        if (GuideOpen && guideView != null) guideView.Refresh();
         RefreshAssemblyHud();
         RefreshCrosshairAndPrompt();
     }
@@ -743,6 +825,7 @@ public class AssemblyUI : MonoBehaviour
         bool onTitle = state == WorkshopGameState.Title;
         bool showSettings = modal == WorkshopModal.Settings;
         bool showCatalog = modal == WorkshopModal.Catalog;
+        bool showGuide = modal == WorkshopModal.Guide;
         bool showPause = state == WorkshopGameState.Paused && !showSettings;
         bool showHud = !onTitle;
 
@@ -751,6 +834,7 @@ public class AssemblyUI : MonoBehaviour
         SetVisible(catalogModal, showCatalog);
         SetVisible(pauseModal, showPause);
         SetVisible(settingsModal, showSettings);
+        SetVisible(guideModal, showGuide);
 
         // Keep keyboard/gamepad focus cleanly anchored on the topmost modal, and BLUR focus when
         // entering Playing so Space (Jump) never activates a hidden Title/Pause button!
@@ -799,7 +883,7 @@ public class AssemblyUI : MonoBehaviour
         if (miniProgressCount != null) miniProgressCount.text = countLabel;
         if (drawerProgressCount != null) drawerProgressCount.text = countLabel;
         if (miniNextStep != null) miniNextStep.text = complete ? (controller.HasJoints ? "Complete! Test your joints." : "Assembly complete!") : ("Next: " + nextName);
-        if (miniHintLabel != null) miniHintLabel.text = complete ? (controller.HasJoints ? "[Tab] Drag Sliders" : "[F] Switch Robot Kit") : "[H] Hint  ·  [B] Steps";
+        if (miniHintLabel != null) miniHintLabel.text = complete ? (controller.HasJoints ? "[Tab] Drag Sliders" : "[F] Switch Robot Kit") : "[H] Hint  ·  [B] Steps  ·  [G] Guide";
         if (miniProgressFill != null) miniProgressFill.style.width = Length.Percent(pct);
         if (drawerProgressFill != null) drawerProgressFill.style.width = Length.Percent(pct);
 
@@ -827,6 +911,17 @@ public class AssemblyUI : MonoBehaviour
             SetVisible(jointBody, !jointsCollapsed);
             if (btnToggleJoints != null) btnToggleJoints.text = jointsCollapsed ? "Show" : "Hide";
         }
+    }
+
+    int ActiveRobotIndex()
+    {
+        RobotAssemblyEntry entry = station != null ? station.ActiveEntry : null;
+        if (entry == null || station.catalog == null) return -1;
+        for (int i = 0; i < station.catalog.Count; i++)
+        {
+            if (station.catalog.Get(i) == entry) return i;
+        }
+        return -1;
     }
 
     string ActiveRobotName()

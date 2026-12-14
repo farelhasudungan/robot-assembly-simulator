@@ -1305,6 +1305,409 @@
 }
 
 /* ==========================================================================
+   Assembly Guide Book Modal (open book: contents left, chapter right)
+   ========================================================================== */
+
+.guide-book {
+    width: 1280px;
+    height: 84%;
+    max-width: 94%;
+    flex-direction: column;
+    background-color: var(--terracotta-dark);
+    border-radius: 22px;
+    border-width: 2px;
+    border-bottom-width: 7px;
+    border-color: #6E3320;
+    padding: 14px 18px 12px 18px;
+}
+
+.guide-topbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-left: 6px;
+}
+
+.guide-topbar-icon {
+    -unity-background-image-tint-color: var(--paper);
+}
+
+.guide-topbar-title {
+    font-size: var(--fs-heading);
+    color: var(--paper);
+    -unity-font-style: bold;
+    margin-left: 10px;
+    letter-spacing: 0.5px;
+}
+
+.guide-robot-tabs {
+    flex-direction: row;
+    flex-grow: 1;
+    justify-content: center;
+    margin-left: 16px;
+    margin-right: 16px;
+}
+
+.guide-robot-tab {
+    height: 36px;
+    padding-left: 16px;
+    padding-right: 16px;
+    margin-left: 4px;
+    margin-right: 4px;
+    border-radius: var(--radius-sm);
+    border-width: 2px;
+    border-color: rgba(250, 244, 232, 0.35);
+    background-color: rgba(250, 244, 232, 0.12);
+    color: var(--paper);
+    font-size: var(--fs-caption);
+    -unity-font-style: bold;
+}
+
+.guide-robot-tab:hover {
+    background-color: rgba(250, 244, 232, 0.24);
+}
+
+.guide-robot-tab-active {
+    background-color: var(--amber);
+    border-color: var(--amber-dark);
+    color: var(--ink);
+}
+
+.guide-robot-tab-active:hover {
+    background-color: var(--amber-hover);
+}
+
+.guide-spread {
+    flex-direction: row;
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.guide-page {
+    background-color: var(--paper);
+    border-width: 1px;
+    border-color: var(--border-ink);
+    flex-direction: column;
+    min-height: 0;
+}
+
+.guide-page-left {
+    width: 34%;
+    flex-shrink: 0;
+    padding: 22px 20px 16px 24px;
+    border-top-left-radius: 14px;
+    border-bottom-left-radius: 14px;
+    border-right-width: 0;
+    background-color: var(--paper-alt);
+}
+
+.guide-page-right {
+    flex-grow: 1;
+    padding: 22px 28px 14px 30px;
+    border-top-right-radius: 14px;
+    border-bottom-right-radius: 14px;
+    border-left-width: 0;
+}
+
+.guide-spine {
+    width: 14px;
+    flex-shrink: 0;
+    background-color: var(--paper-deep);
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-left-color: rgba(42, 49, 61, 0.16);
+    border-right-color: rgba(42, 49, 61, 0.10);
+}
+
+.guide-book-title {
+    font-size: var(--fs-title);
+    color: var(--ink);
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.guide-book-subtitle {
+    font-size: var(--fs-caption);
+    color: var(--ink-soft);
+    white-space: normal;
+    margin-top: 2px;
+    margin-bottom: 16px;
+}
+
+.guide-caption {
+    font-size: var(--fs-caption);
+    color: var(--terracotta);
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.guide-toc {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.guide-toc-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 7px;
+    margin-bottom: 2px;
+}
+
+.guide-toc-row:hover {
+    background-color: rgba(42, 49, 61, 0.07);
+}
+
+.guide-toc-row-selected {
+    background-color: rgba(240, 180, 41, 0.30);
+    border-left-width: 3px;
+    border-left-color: var(--amber-dark);
+}
+
+.guide-toc-row-selected:hover {
+    background-color: rgba(240, 180, 41, 0.38);
+}
+
+.guide-toc-label {
+    font-size: 15px;
+    color: var(--ink-soft);
+    flex-grow: 1;
+    flex-shrink: 1;
+    white-space: normal;
+}
+
+.guide-toc-row-selected .guide-toc-label {
+    color: var(--ink);
+    -unity-font-style: bold;
+}
+
+.guide-toc-row-done .guide-toc-label {
+    color: var(--sage-dark);
+}
+
+.guide-toc-chapter .guide-toc-label {
+    -unity-font-style: bold;
+    color: var(--ink);
+}
+
+.guide-toc-badge {
+    width: 22px;
+    height: 22px;
+    border-radius: 11px;
+    align-items: center;
+    justify-content: center;
+    margin-right: 8px;
+    flex-shrink: 0;
+    background-color: var(--paper-deep);
+}
+
+.guide-toc-badge-done {
+    background-color: var(--sage);
+}
+
+.guide-toc-badge-current {
+    background-color: var(--amber);
+}
+
+.guide-toc-badge-chapter {
+    background-color: var(--sky);
+}
+
+.guide-toc-badge-num {
+    font-size: 12px;
+    color: var(--ink-soft);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+
+.guide-toc-badge-chapter .guide-toc-badge-num {
+    color: var(--paper);
+}
+
+.guide-progress {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top-width: 1px;
+    border-top-color: var(--border-ink);
+    white-space: normal;
+}
+
+.guide-page-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.guide-page-kicker {
+    font-size: var(--fs-caption);
+    color: var(--terracotta);
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+}
+
+.guide-status {
+    font-size: 13px;
+    -unity-font-style: bold;
+    border-radius: var(--radius-pill-sm);
+    padding: 3px 12px;
+    background-color: var(--paper-deep);
+    color: var(--ink-soft);
+}
+
+.guide-status-done {
+    background-color: var(--sage-soft);
+    color: var(--sage-dark);
+}
+
+.guide-status-current {
+    background-color: var(--amber);
+    color: var(--ink);
+}
+
+.guide-status-locked {
+    background-color: var(--danger-soft);
+    color: #9C2F2B;
+}
+
+.guide-page-title {
+    font-size: 34px;
+    color: var(--ink);
+    -unity-font-style: bold;
+    white-space: normal;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom-width: 2px;
+    border-bottom-color: var(--border-ink);
+}
+
+.guide-page-body {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.guide-section {
+    margin-bottom: 16px;
+    padding-right: 10px;
+}
+
+.guide-section-title {
+    font-size: var(--fs-caption);
+    color: var(--sky);
+    -unity-font-style: bold;
+    letter-spacing: 1.5px;
+    margin-bottom: 4px;
+}
+
+.guide-text {
+    font-size: var(--fs-label);
+    color: var(--ink);
+    white-space: normal;
+}
+
+.guide-bullet {
+    font-size: var(--fs-body);
+    color: var(--ink);
+    white-space: normal;
+    margin-bottom: 4px;
+    padding-left: 4px;
+}
+
+.guide-chip-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.guide-chip {
+    background-color: var(--paper-alt);
+    color: var(--ink-soft);
+    border-radius: var(--radius-pill-sm);
+    border-width: 1px;
+    border-color: var(--border-ink);
+    padding: 3px 10px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    margin-right: 6px;
+    margin-bottom: 6px;
+}
+
+.guide-chip-done {
+    background-color: var(--sage-soft);
+    color: var(--sage-dark);
+    border-color: rgba(63, 168, 107, 0.40);
+}
+
+.guide-tip-box {
+    flex-direction: row;
+    align-items: center;
+    background-color: rgba(240, 180, 41, 0.16);
+    border-radius: var(--radius-sm);
+    border-width: 1px;
+    border-left-width: 4px;
+    border-color: rgba(196, 139, 20, 0.40);
+    border-left-color: var(--amber-dark);
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    margin-right: 10px;
+}
+
+.guide-tip-text {
+    font-size: var(--fs-body);
+    color: var(--ink);
+    margin-left: 10px;
+    white-space: normal;
+    flex-shrink: 1;
+}
+
+.guide-footer {
+    flex-direction: row;
+    align-items: center;
+    padding-top: 10px;
+    border-top-width: 1px;
+    border-top-color: var(--border-ink);
+}
+
+.guide-nav-btn {
+    margin-right: 8px;
+    min-width: 96px;
+}
+
+.guide-nav-btn-last {
+    margin-right: 0;
+}
+
+.guide-page-number {
+    flex-grow: 1;
+    -unity-text-align: middle-center;
+    font-size: var(--fs-caption);
+    color: var(--ink-muted);
+    -unity-font-style: bold;
+}
+
+.guide-help {
+    font-size: 13px;
+    color: rgba(250, 244, 232, 0.80);
+    -unity-text-align: middle-center;
+    margin-top: 8px;
+}
+
+/* Catalog card secondary action (Read Guide) */
+.robot-entry-actions {
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.robot-entry-guide-btn {
+    margin-top: 8px;
+}
+
+/* ==========================================================================
    Palette Fade Veil (0.3s unscaled transitions)
    ========================================================================== */
 
