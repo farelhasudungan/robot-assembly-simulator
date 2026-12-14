@@ -2,7 +2,8 @@
 
 Page N of the PDF is tile type N. Each texture is the 200 x 200 mm square inside the dashed cut lines,
 with the printing aids (corner triangles, tile label, cut lines) painted out.
-Page 1 (instructions), page 10 (not a square tile) and page 34 (blank) are skipped.
+Only the tiles the game offers are written: 2 (straight), 3 (curve), 11 (blank)
+and 14 (sharp corner).
 
 Usage: python Tools/extract_track_tiles.py   (needs: pip install pypdfium2 pillow)
 """
@@ -18,6 +19,7 @@ OUT = ROOT / "Assets/Tiles/Textures"
 TILE_MM = 200.0
 SIZE = 512
 SUPERSAMPLE = 2
+TILES = (2, 3, 11, 14)  # keep in step with LineTrackBuilder.TileTypes
 MM_PER_POINT = 25.4 / 72.0
 
 
@@ -33,9 +35,7 @@ def main():
     top = 22 * page_width / 924  # the cut line sits 22 px down in a 924 px wide render
 
     count = 0
-    for number in range(2, 34):
-        if number == 10:
-            continue
+    for number in TILES:
         page = pdf[number - 1].render(scale=scale).to_pil().convert("RGB")
         x, y = round(left * scale), round(top * scale)
         tile = page.crop((x, y, x + work, y + work))
