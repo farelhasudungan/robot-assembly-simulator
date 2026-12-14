@@ -276,6 +276,11 @@ public class AssemblyUI : MonoBehaviour
             return;
         }
 
+        // The track editor and the line follower run handle their own keys, Escape included.
+        if (gameState.ActiveModal == WorkshopModal.TrackEditor || gameState.ActiveModal == WorkshopModal.LineFollowerRun ||
+            gameState.LastModalCloseFrame == Time.frameCount)
+            return;
+
         // Escape cleanly pops modals, closes unlocked drawer cursor, or toggles Pause.
         if (input.PausePressed)
         {
@@ -476,7 +481,8 @@ public class AssemblyUI : MonoBehaviour
 
     #region Public API (Station, Economy & Test Hooks)
 
-    public void ShowStartPanel(bool open, bool assemblyActive)
+    // focusIndex, when 0 or more, picks out that robot's card and focuses its build button.
+    public void ShowStartPanel(bool open, bool assemblyActive, int focusIndex = -1)
     {
         if (root == null) return;
         if (catalogTitle != null)
@@ -486,7 +492,7 @@ public class AssemblyUI : MonoBehaviour
         {
             BuildCatalogCards();
             SetVisible(catalogModal, true);
-            FocusFirstCatalogButton();
+            if (!FocusCatalogCard(focusIndex)) FocusFirstCatalogButton();
         }
         else
         {
@@ -843,6 +849,24 @@ public class AssemblyUI : MonoBehaviour
         else if (showPause) btnPauseResume?.Focus();
         else if (onTitle) btnTitlePlay?.Focus();
         else root.focusController?.focusedElement?.Blur();
+    }
+
+    bool FocusCatalogCard(int index)
+    {
+        if (catalogList == null || index < 0 || index >= catalogList.childCount) return false;
+        VisualElement card = catalogList[index];
+        Color blue = new Color32(43, 140, 255, 255);
+        card.style.borderLeftColor = blue;
+        card.style.borderRightColor = blue;
+        card.style.borderTopColor = blue;
+        card.style.borderBottomColor = blue;
+        card.style.borderLeftWidth = 3;
+        card.style.borderRightWidth = 3;
+        card.style.borderTopWidth = 3;
+        card.style.borderBottomWidth = 3;
+        Button build = card.Q<Button>();
+        if (build != null) build.Focus();
+        return true;
     }
 
     void FocusFirstCatalogButton()
