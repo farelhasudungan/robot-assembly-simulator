@@ -118,7 +118,7 @@ InitTestScene*.unity*
 skills-lock.json
 
 # Claude Code: personal, machine-specific files.
-# .mcp.json (Unity MCP server config) stays tracked so the whole team shares it.
+.mcp.json
 .claude/settings.local.json
 .claude/worktrees/
 CLAUDE.local.md
