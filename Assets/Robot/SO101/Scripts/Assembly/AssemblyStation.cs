@@ -13,6 +13,8 @@ public class AssemblyStation : MonoBehaviour
     [Tooltip("Where the robot skeleton is spawned, normally the centre of the table top.")]
     public Transform spawnPoint;
     public float interactDistance = 3f;
+    [Tooltip("Inside this track's edit box F edits the track instead, so the two prompts never overlap.")]
+    public LineTrackEditStation trackEditor;
 
     IInputBackend input;
     bool near;
@@ -25,15 +27,39 @@ public class AssemblyStation : MonoBehaviour
     // The robot being assembled, null between sessions.
     public RobotAssemblyEntry ActiveEntry { get; private set; }
 
+    public int CatalogIndexOf(string displayName)
+    {
+        for (int i = 0; catalog != null && i < catalog.Count; i++)
+        {
+            RobotAssemblyEntry entry = catalog.Get(i);
+            if (entry != null && entry.displayName == displayName) return i;
+        }
+        return -1;
+    }
+
     void Awake()
     {
         input = new DefaultInputBackend();
         if (gameState == null) gameState = FindAnyObjectByType<GameStateManager>();
+        if (trackEditor == null) trackEditor = FindAnyObjectByType<LineTrackEditStation>();
     }
 
     void Start()
     {
         RefreshPrompt();
+        if (controller != null) controller.StateChanged += RecordBuilt;
+    }
+
+    void OnDestroy()
+    {
+        if (controller != null) controller.StateChanged -= RecordBuilt;
+    }
+
+    // The first completed build of a robot is remembered, so that the line follower track knows the
+    // player has made one.
+    void RecordBuilt()
+    {
+        if (ActiveEntry != null && controller.Active && controller.IsComplete) RobotProgress.MarkBuilt(ActiveEntry.displayName);
     }
 
     void Update()
@@ -53,14 +79,15 @@ public class AssemblyStation : MonoBehaviour
         float distance = player != null
             ? Vector3.Distance(player.transform.position, transform.position)
             : interactDistance;
-        bool nowNear = distance <= interactDistance;
+        bool nowNear = distance <= interactDistance && (trackEditor == null || !trackEditor.PlayerInZone);
         if (nowNear != near || promptState == 0)
         {
             near = nowNear;
             RefreshPrompt();
         }
 
-        if (near && !panelOpen && input.InteractPressed && !controller.IsHolding) OpenPanel();
+        bool keyUsed = gameState != null && gameState.LastModalCloseFrame == Time.frameCount;
+        if (near && !panelOpen && input.InteractPressed && !keyUsed && !controller.IsHolding) OpenPanel();
     }
 
     void RefreshPrompt()
@@ -74,13 +101,14 @@ public class AssemblyStation : MonoBehaviour
         else ui.SetPrompt(null);
     }
 
-    public void OpenPanel()
+    // focusIndex, when 0 or more, highlights that robot in the catalog.
+    public void OpenPanel(int focusIndex = -1)
     {
         if (ui == null || catalog == null) return;
         panelOpen = true;
         if (gameState != null) gameState.OpenModal(WorkshopModal.Catalog);
         else if (player != null) player.SetLookActive(false);
-        ui.ShowStartPanel(true, Active);
+        ui.ShowStartPanel(true, Active, focusIndex);
         RefreshPrompt();
     }
 

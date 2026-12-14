@@ -35,6 +35,9 @@ public interface IInputBackend
     bool SubmitPressed { get; }
     bool JumpPressed { get; }
     bool CrouchPressed { get; }
+    // -1 for minus, +1 for plus (= / numpad +), this frame.
+    int SpeedSteps { get; }
+    bool ResetPressed { get; }
 }
 
 #if ENABLE_INPUT_SYSTEM
@@ -196,6 +199,24 @@ public class DefaultInputBackend : IInputBackend
     {
         get { return Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame; }
     }
+
+    public int SpeedSteps
+    {
+        get
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null) return 0;
+            int steps = 0;
+            if (keyboard.minusKey.wasPressedThisFrame || keyboard.numpadMinusKey.wasPressedThisFrame) steps -= 1;
+            if (keyboard.equalsKey.wasPressedThisFrame || keyboard.numpadPlusKey.wasPressedThisFrame) steps += 1;
+            return steps;
+        }
+    }
+
+    public bool ResetPressed
+    {
+        get { return Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame; }
+    }
 }
 
 #elif ENABLE_LEGACY_INPUT_MANAGER
@@ -244,6 +265,19 @@ public class DefaultInputBackend : IInputBackend
     public bool SubmitPressed { get { return Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space); } }
     public bool JumpPressed { get { return Input.GetKeyDown(KeyCode.Space); } }
     public bool CrouchPressed { get { return Input.GetKeyDown(KeyCode.C); } }
+
+    public int SpeedSteps
+    {
+        get
+        {
+            int steps = 0;
+            if (Input.GetKeyDown(KeyCode.Minus) || Input.GetKeyDown(KeyCode.KeypadMinus)) steps -= 1;
+            if (Input.GetKeyDown(KeyCode.Equals) || Input.GetKeyDown(KeyCode.KeypadPlus)) steps += 1;
+            return steps;
+        }
+    }
+
+    public bool ResetPressed { get { return Input.GetKeyDown(KeyCode.R); } }
 }
 
 #else
@@ -277,6 +311,8 @@ public class DefaultInputBackend : IInputBackend
     public bool SubmitPressed { get { return false; } }
     public bool JumpPressed { get { return false; } }
     public bool CrouchPressed { get { return false; } }
+    public int SpeedSteps { get { return 0; } }
+    public bool ResetPressed { get { return false; } }
 }
 
 #endif

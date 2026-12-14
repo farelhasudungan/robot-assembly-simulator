@@ -14,7 +14,9 @@ public enum WorkshopModal
     None = 0,
     Catalog = 1,
     Settings = 2,
-    Guide = 3
+    Guide = 3,
+    TrackEditor = 4,
+    LineFollowerRun = 5
 }
 
 // Single-owner state machine for the Robot Workshop game shell:
@@ -39,6 +41,9 @@ public class GameStateManager : MonoBehaviour
     public float FadeAlpha { get; private set; }
     public bool IsTransitioning { get { return fading; } }
     public bool CursorUnlockedInPlay { get; private set; }
+    // Frame in which a modal last closed. The key that closed it (F, Escape) is ignored by everything
+    // else for the rest of that frame.
+    public int LastModalCloseFrame { get; private set; } = -1;
 
     // True only when gameplay movement, look, and part picking should accept input.
     public bool CanControlPlayer
@@ -237,6 +242,7 @@ public class GameStateManager : MonoBehaviour
     {
         if (ActiveModal == WorkshopModal.None) return;
         WorkshopModal closing = ActiveModal;
+        LastModalCloseFrame = Time.frameCount;
         if (closing == WorkshopModal.Catalog && station != null && station.PanelOpen)
         {
             // Keep AssemblyStation's internal panelOpen flag in sync.
