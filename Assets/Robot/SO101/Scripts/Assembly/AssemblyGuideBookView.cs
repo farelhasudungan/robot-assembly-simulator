@@ -321,8 +321,9 @@ public class AssemblyGuideBookView
         string intro = book != null && !string.IsNullOrEmpty(book.introduction)
             ? book.introduction
             : (Entry != null ? Entry.description : string.Empty);
-        AddParagraph(null, intro);
-        if (book != null) AddBullets("WHAT YOU WILL LEARN", book.learningGoals);
+        VisualElement introColumn = BeginImageRow(book != null ? book.coverImage : null, RobotTitle());
+        AddParagraph(null, intro, introColumn);
+        if (book != null) AddBullets("WHAT YOU WILL LEARN", book.learningGoals, introColumn);
 
         // Parts list straight from the steps asset, green when already placed.
         var chips = new VisualElement();
@@ -358,14 +359,15 @@ public class AssemblyGuideBookView
         string[] prereqs = step.prerequisitePartIds ?? new string[0];
         string parent = prereqs.Length > 0 ? PartName(prereqs[0]) : null;
 
-        if (page != null && !string.IsNullOrEmpty(page.whatItIs)) AddParagraph("WHAT IT IS", page.whatItIs);
+        VisualElement textColumn = BeginImageRow(page != null ? page.image : null, step.displayName);
+        if (page != null && !string.IsNullOrEmpty(page.whatItIs)) AddParagraph("WHAT IT IS", page.whatItIs, textColumn);
 
         string how = page != null && !string.IsNullOrEmpty(page.howToAttach)
             ? page.howToAttach
             : (parent != null
                 ? "Pick up the " + step.displayName + " from the Parts Bench and attach it to the " + parent + "."
                 : "Pick up the " + step.displayName + " from the Parts Bench and place it on the assembly mat.");
-        AddParagraph("HOW TO ATTACH", how);
+        AddParagraph("HOW TO ATTACH", how, textColumn);
 
         if (page != null && !string.IsNullOrEmpty(page.whyItMatters)) AddParagraph("WHY IT MATTERS", page.whyItMatters);
 
@@ -411,8 +413,9 @@ public class AssemblyGuideBookView
         string text = book != null && !string.IsNullOrEmpty(book.finalText)
             ? book.finalText
             : "All " + stepCount + " parts are in place. Look at your robot and name each part you added.";
-        AddParagraph(null, text);
-        if (book != null) AddBullets("TRY THIS", book.finalChecklist);
+        VisualElement finalColumn = BeginImageRow(book != null ? book.coverImage : null, RobotTitle());
+        AddParagraph(null, text, finalColumn);
+        if (book != null) AddBullets("TRY THIS", book.finalChecklist, finalColumn);
     }
 
     #endregion
@@ -436,7 +439,35 @@ public class AssemblyGuideBookView
         if (!string.IsNullOrEmpty(cssClass)) statusPill.AddToClassList(cssClass);
     }
 
-    void AddSection(string title, VisualElement content)
+    // Starts a row with a picture on the left and a text column on the right and returns the column.
+    // Without a picture there is no row: the returned element is the page body itself.
+    VisualElement BeginImageRow(Texture2D image, string caption)
+    {
+        if (image == null) return body;
+
+        var row = new VisualElement();
+        row.AddToClassList("guide-image-row");
+
+        var frame = new VisualElement();
+        frame.AddToClassList("guide-image-frame");
+        var picture = new VisualElement();
+        picture.AddToClassList("guide-image");
+        picture.style.backgroundImage = new StyleBackground(image);
+        frame.Add(picture);
+        var label = new Label(caption);
+        label.AddToClassList("guide-image-caption");
+        frame.Add(label);
+        row.Add(frame);
+
+        var column = new VisualElement();
+        column.AddToClassList("guide-image-column");
+        row.Add(column);
+
+        body.Add(row);
+        return column;
+    }
+
+    void AddSection(string title, VisualElement content, VisualElement parent = null)
     {
         var section = new VisualElement();
         section.AddToClassList("guide-section");
@@ -447,18 +478,18 @@ public class AssemblyGuideBookView
             section.Add(heading);
         }
         section.Add(content);
-        body.Add(section);
+        (parent ?? body).Add(section);
     }
 
-    void AddParagraph(string title, string text)
+    void AddParagraph(string title, string text, VisualElement parent = null)
     {
         if (string.IsNullOrEmpty(text)) return;
         var label = new Label(text);
         label.AddToClassList("guide-text");
-        AddSection(title, label);
+        AddSection(title, label, parent);
     }
 
-    void AddBullets(string title, string[] items)
+    void AddBullets(string title, string[] items, VisualElement parent = null)
     {
         if (items == null || items.Length == 0) return;
         var list = new VisualElement();
@@ -469,7 +500,7 @@ public class AssemblyGuideBookView
             bullet.AddToClassList("guide-bullet");
             list.Add(bullet);
         }
-        AddSection(title, list);
+        AddSection(title, list, parent);
     }
 
     void AddTip(string text)

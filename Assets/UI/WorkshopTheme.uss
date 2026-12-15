@@ -1665,6 +1665,49 @@
     flex-shrink: 1;
 }
 
+/* Picture beside the text (part render, or the finished robot on overview / final pages) */
+.guide-image-row {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-bottom: 4px;
+}
+
+.guide-image-frame {
+    width: 250px;
+    flex-shrink: 0;
+    margin-right: 22px;
+    margin-bottom: 12px;
+    background-color: var(--paper-alt);
+    border-radius: var(--radius-md);
+    border-width: 2px;
+    border-bottom-width: 4px;
+    border-color: var(--border-ink);
+    padding: 8px;
+    align-items: center;
+}
+
+.guide-image {
+    width: 232px;
+    height: 232px;
+    border-radius: var(--radius-sm);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.guide-image-caption {
+    font-size: 13px;
+    color: var(--ink-muted);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin-top: 6px;
+}
+
+.guide-image-column {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+}
+
 .guide-footer {
     flex-direction: row;
     align-items: center;

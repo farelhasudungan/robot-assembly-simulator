@@ -12,6 +12,8 @@ public class GuidePage
     [TextArea(2, 6)] public string howToAttach;
     [TextArea(2, 5)] public string whyItMatters;
     [TextArea(1, 3)] public string tip;
+    [Tooltip("Picture of the part. Rendered from the part prefab by Tools > Guide Book > Generate Part Images.")]
+    public Texture2D image;
 }
 
 // The educational guide book for one robot kit, shown in the Guide Book modal ([G] in game).
@@ -26,6 +28,8 @@ public class AssemblyGuideBook : ScriptableObject
     [TextArea(3, 8)] public string introduction;
     public string[] learningGoals = new string[0];
     public string[] beforeYouStart = new string[0];
+    [Tooltip("Picture of the finished robot, shown on the overview and final pages.")]
+    public Texture2D coverImage;
 
     [Header("Step Pages")]
     public GuidePage[] pages = new GuidePage[0];
