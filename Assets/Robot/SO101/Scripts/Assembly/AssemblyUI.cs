@@ -52,7 +52,6 @@ public class AssemblyUI : MonoBehaviour
     Button btnTitleContinue;
     Button btnTitleSettings;
     Button btnTitleQuit;
-    VisualElement titlePromptPill;
 
     // HUD status bar
     Label hudClock;
@@ -124,10 +123,13 @@ public class AssemblyUI : MonoBehaviour
     Label lblMusicVal;
     Slider sldSfx;
     Label lblSfxVal;
+    Toggle tglFullscreen;
+    Toggle tglHdGraphics;
     Toggle tglSettingsAssist;
     Toggle tglSettingsGuided;
     Button btnSettingsDefaults;
     Button btnSettingsBack;
+    bool lastKnownFullscreen;
 
     // Dynamic step rows
     struct StepRowWidgets
@@ -153,7 +155,6 @@ public class AssemblyUI : MonoBehaviour
     string stationPrompt;
     AssemblyPart hoveredPart;
     float toastTimer;
-    float pulseTime;
 
     void Awake()
     {
@@ -232,14 +233,6 @@ public class AssemblyUI : MonoBehaviour
 
         float unscaledDt = Time.unscaledDeltaTime;
 
-        // Gentle 1.6s pulse on Title prompt pill so the landing screen feels alive.
-        if (titlePromptPill != null && gameState != null && gameState.State == WorkshopGameState.Title && gameState.ActiveModal == WorkshopModal.None)
-        {
-            pulseTime += unscaledDt;
-            float alpha = 0.58f + 0.42f * (0.5f + 0.5f * Mathf.Sin(pulseTime * (Mathf.PI * 2f / 1.8f)));
-            titlePromptPill.style.opacity = alpha;
-        }
-
         // Toast auto-dismiss timer (runs on unscaled time).
         if (toastTimer > 0f)
         {
@@ -248,6 +241,18 @@ public class AssemblyUI : MonoBehaviour
         }
 
         if (input == null || !input.Available || gameState == null) return;
+
+        // Sync Fullscreen toggle if browser or OS exited fullscreen externally (e.g. browser Esc).
+        if (Screen.fullScreen != lastKnownFullscreen)
+        {
+            lastKnownFullscreen = Screen.fullScreen;
+            if (tglFullscreen != null) tglFullscreen.SetValueWithoutNotify(lastKnownFullscreen);
+        }
+
+        if (input.FullscreenPressed)
+        {
+            SetFullscreenMode(!Screen.fullScreen);
+        }
 
         // Title quick-start with Enter / Space when no modal is covering Title.
         if (gameState.State == WorkshopGameState.Title && gameState.ActiveModal == WorkshopModal.None)
@@ -353,7 +358,6 @@ public class AssemblyUI : MonoBehaviour
         btnTitleContinue = root.Q<Button>("btn-title-continue");
         btnTitleSettings = root.Q<Button>("btn-title-settings");
         btnTitleQuit = root.Q<Button>("btn-title-quit");
-        titlePromptPill = root.Q<VisualElement>("title-prompt-pill");
 
         if (btnTitlePlay != null) btnTitlePlay.clicked += () => { PlayUiSound("open"); gameState?.StartWorkshop(); };
         if (btnTitleContinue != null) btnTitleContinue.SetEnabled(false); // Enabled in Milestone 5 once save slots land.
@@ -460,6 +464,8 @@ public class AssemblyUI : MonoBehaviour
         lblMusicVal = root.Q<Label>("lbl-music-val");
         sldSfx = root.Q<Slider>("sld-sfx");
         lblSfxVal = root.Q<Label>("lbl-sfx-val");
+        tglFullscreen = root.Q<Toggle>("tgl-fullscreen");
+        tglHdGraphics = root.Q<Toggle>("tgl-hd-graphics");
         tglSettingsAssist = root.Q<Toggle>("tgl-settings-assist");
         tglSettingsGuided = root.Q<Toggle>("tgl-settings-guided");
         btnSettingsDefaults = root.Q<Button>("btn-settings-defaults");
@@ -469,6 +475,13 @@ public class AssemblyUI : MonoBehaviour
         if (tglInvertY != null) tglInvertY.RegisterValueChangedCallback(evt => { PlayUiSound("toggle"); settings.SetInvertY(evt.newValue); });
         if (sldMusic != null) sldMusic.RegisterValueChangedCallback(evt => settings.SetMusicVolume(evt.newValue));
         if (sldSfx != null) sldSfx.RegisterValueChangedCallback(evt => settings.SetSfxVolume(evt.newValue));
+        if (tglFullscreen != null)
+        {
+            lastKnownFullscreen = Screen.fullScreen;
+            tglFullscreen.SetValueWithoutNotify(lastKnownFullscreen);
+            tglFullscreen.RegisterValueChangedCallback(evt => { PlayUiSound("toggle"); SetFullscreenMode(evt.newValue); });
+        }
+        if (tglHdGraphics != null) tglHdGraphics.RegisterValueChangedCallback(evt => { PlayUiSound("toggle"); settings.SetHdGraphics(evt.newValue); });
         if (tglSettingsAssist != null) tglSettingsAssist.RegisterValueChangedCallback(evt => { PlayUiSound("toggle"); settings.SetAssistMode(evt.newValue); });
         if (tglSettingsGuided != null) tglSettingsGuided.RegisterValueChangedCallback(evt => { PlayUiSound("toggle"); settings.SetGuidedGhost(evt.newValue); });
         if (btnSettingsDefaults != null) btnSettingsDefaults.clicked += () => { PlayUiSound("click"); settings.ResetDefaults(); ShowToast("Settings reset to defaults", ToastKind.Info); };
@@ -620,7 +633,7 @@ public class AssemblyUI : MonoBehaviour
             partsTag.AddToClassList("tag-pill");
             tags.Add(partsTag);
 
-            var tierTag = new Label("Tier 1 · Starter Kit");
+            var tierTag = new Label("Robot Kit");
             tierTag.AddToClassList("tag-pill");
             tierTag.AddToClassList("tag-pill-sage");
             tags.Add(tierTag);
@@ -811,8 +824,32 @@ public class AssemblyUI : MonoBehaviour
 
         if (tglSettingsAssist != null) tglSettingsAssist.SetValueWithoutNotify(settings.AssistMode);
         if (tglSettingsGuided != null) tglSettingsGuided.SetValueWithoutNotify(settings.GuidedGhost);
+        if (tglHdGraphics != null) tglHdGraphics.SetValueWithoutNotify(settings.HdGraphics);
         if (tglAssist != null) tglAssist.SetValueWithoutNotify(settings.AssistMode);
         if (tglGuided != null) tglGuided.SetValueWithoutNotify(settings.GuidedGhost);
+
+        ApplyGraphicsQuality(settings.HdGraphics);
+    }
+
+    static void ApplyGraphicsQuality(bool hd)
+    {
+        if (QualitySettings.names == null || QualitySettings.names.Length < 2) return;
+        // Index 1 = PC (HD 1.0 render scale, 4x MSAA, 2048 soft shadows, SSAO); Index 0 = Mobile (Performance).
+        int targetLevel = hd ? (QualitySettings.names.Length - 1) : 0;
+        if (QualitySettings.GetQualityLevel() != targetLevel)
+            QualitySettings.SetQualityLevel(targetLevel, true);
+    }
+
+    void SetFullscreenMode(bool fullscreen)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        Screen.fullScreen = fullscreen;
+#else
+        Screen.fullScreenMode = fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+        Screen.fullScreen = fullscreen;
+#endif
+        lastKnownFullscreen = fullscreen;
+        if (tglFullscreen != null) tglFullscreen.SetValueWithoutNotify(fullscreen);
     }
 
     void RefreshAll()

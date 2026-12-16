@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #222832;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #FAF4E8;
+    }
+
+    #unity-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #222832;
+    }
+
+    #unity-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #222832;
+      outline: none;
+    }
+
+    /* Cozy Robot Workshop loading overlay */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, #2F3746 0%, #222832 72%);
+      z-index: 20;
+      transition: opacity 0.35s ease;
+    }
+
+    #loading-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loading-card {
+      width: min(440px, 86vw);
+      background: rgba(250, 244, 232, 0.96);
+      color: #2A313D;
+      border-radius: 20px;
+      border: 2px solid rgba(42, 49, 61, 0.24);
+      border-bottom: 6px solid rgba(42, 49, 61, 0.45);
+      padding: 28px 32px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+
+    .loading-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #C96A4B;
+      margin-bottom: 6px;
+    }
+
+    .loading-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin: 0 0 8px 0;
+    }
+
+    .loading-sub {
+      font-size: 14px;
+      color: #4F5969;
+      margin: 0 0 20px 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #E2D3B8;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    #progress-fill {
+      width: 0%;
+      height: 100%;
+      background: #F0B429;
+      border-radius: 5px;
+      transition: width 0.12s ease-out;
+    }
+
+    #progress-label {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #76808F;
+      letter-spacing: 1px;
+    }
+
+    /* Subtle corner Fullscreen button (auto-hides while in fullscreen) */
+    #fullscreen-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 15;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border: 1px solid rgba(250, 244, 232, 0.28);
+      border-radius: 16px;
+      background: rgba(34, 40, 50, 0.78);
+      color: #FAF4E8;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.15s ease, transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    #fullscreen-btn:hover {
+      background: rgba(240, 180, 41, 0.92);
+      color: #2A313D;
+      border-color: #C48B14;
+      transform: translateY(-1px);
+    }
+
+    #fullscreen-btn.is-fullscreen {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #unity-warning {
+      position: fixed;
+      left: 50%;
+      top: 16px;
+      transform: translateX(-50%);
+      z-index: 30;
+      max-width: 90vw;
+    }
+  </style>
+</head>
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+  </div>
+
+  <div id="loading-overlay">
+    <div class="loading-card">
+      <div class="loading-kicker">ROBOT SIMULATOR</div>
+      <h1 class="loading-title">ROBOT WORKSHOP</h1>
+      <p class="loading-sub">Craft and create your robot.</p>
+      <div class="progress-track">
+        <div id="progress-fill"></div>
+      </div>
+      <div id="progress-label">LOADING 0%</div>
+    </div>
+  </div>
+
+  <button id="fullscreen-btn" type="button" title="Enter Fullscreen (F11)" aria-label="Enter Fullscreen">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+      <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+      <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+      <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+    </svg>
+    <span>Fullscreen</span>
+  </button>
+
+  <div id="unity-warning"></div>
+
+  <script>
+    const container = document.getElementById("unity-container");
+    const canvas = document.getElementById("unity-canvas");
+    const loadingOverlay = document.getElementById("loading-overlay");
+    const progressFill = document.getElementById("progress-fill");
+    const progressLabel = document.getElementById("progress-label");
+    const fullscreenBtn = document.getElementById("fullscreen-btn");
+    const warningBanner = document.getElementById("unity-warning");
+
+    function unityShowBanner(msg, type) {
+      const div = document.createElement("div");
+      div.textContent = msg;
+      div.style.padding = "10px 16px";
+      div.style.marginBottom = "8px";
+      div.style.borderRadius = "12px";
+      div.style.fontSize = "13px";
+      div.style.fontWeight = "600";
+      div.style.background = type === "error" ? "#D9534F" : "#F0B429";
+      div.style.color = type === "error" ? "#FAF4E8" : "#2A313D";
+      warningBanner.appendChild(div);
+      if (type !== "error") {
+        setTimeout(() => { div.remove(); }, 5000);
+      }
+    }
+
+    function isInFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function syncFullscreenButton() {
+      fullscreenBtn.classList.toggle("is-fullscreen", isInFullscreen());
+    }
+
+    document.addEventListener("fullscreenchange", syncFullscreenButton);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenButton);
+
+    const buildUrl = "Build";
+    const loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+    const config = {
+      arguments: [],
+      dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+      frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+      workerUrl: buildUrl + "/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+      codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+#endif
+#if MEMORY_FILENAME
+      memoryUrl: buildUrl + "/{{{ MEMORY_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+      symbolsUrl: buildUrl + "/{{{ SYMBOLS_FILENAME }}}",
+#endif
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      showBanner: unityShowBanner,
+      // Keep native HD / Retina sharpness (capped at 2x DPR for smooth 60fps on 4K displays)
+      // and resize the WebGL backbuffer automatically whenever the window or fullscreen changes.
+      matchWebGLToCanvasSize: true,
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    };
+
+    let activeUnityInstance = null;
+
+    function requestAppFullscreen() {
+      if (activeUnityInstance) {
+        activeUnityInstance.SetFullscreen(1);
+        return;
+      }
+      const el = container;
+      if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    }
+
+    fullscreenBtn.addEventListener("click", () => {
+      requestAppFullscreen();
+      canvas.focus();
+    });
+
+    const script = document.createElement("script");
+    script.src = loaderUrl;
+    script.onload = () => {
+      createUnityInstance(canvas, config, (progress) => {
+        const pct = Math.round(progress * 100);
+        progressFill.style.width = pct + "%";
+        progressLabel.textContent = "LOADING " + pct + "%";
+      }).then((unityInstance) => {
+        activeUnityInstance = unityInstance;
+        loadingOverlay.classList.add("hidden");
+        setTimeout(() => { loadingOverlay.style.display = "none"; }, 380);
+        syncFullscreenButton();
+      }).catch((message) => {
+        unityShowBanner(String(message), "error");
+      });
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>

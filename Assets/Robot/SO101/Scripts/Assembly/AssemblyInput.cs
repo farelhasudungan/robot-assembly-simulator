@@ -38,6 +38,7 @@ public interface IInputBackend
     // -1 for minus, +1 for plus (= / numpad +), this frame.
     int SpeedSteps { get; }
     bool ResetPressed { get; }
+    bool FullscreenPressed { get; }
 }
 
 #if ENABLE_INPUT_SYSTEM
@@ -217,6 +218,11 @@ public class DefaultInputBackend : IInputBackend
     {
         get { return Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame; }
     }
+
+    public bool FullscreenPressed
+    {
+        get { return Keyboard.current != null && Keyboard.current.f11Key.wasPressedThisFrame; }
+    }
 }
 
 #elif ENABLE_LEGACY_INPUT_MANAGER
@@ -278,6 +284,7 @@ public class DefaultInputBackend : IInputBackend
     }
 
     public bool ResetPressed { get { return Input.GetKeyDown(KeyCode.R); } }
+    public bool FullscreenPressed { get { return Input.GetKeyDown(KeyCode.F11); } }
 }
 
 #else
@@ -313,6 +320,7 @@ public class DefaultInputBackend : IInputBackend
     public bool CrouchPressed { get { return false; } }
     public int SpeedSteps { get { return 0; } }
     public bool ResetPressed { get { return false; } }
+    public bool FullscreenPressed { get { return false; } }
 }
 
 #endif

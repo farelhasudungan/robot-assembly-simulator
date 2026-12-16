@@ -12,6 +12,7 @@ public class WorkshopSettings
     public const float DefaultSfxVolume = 0.90f;
     public const bool DefaultAssist = false;
     public const bool DefaultGuided = true;
+    public const bool DefaultHdGraphics = true;
 
     const string KeySens = "RW_MouseSensitivity";
     const string KeyInvertY = "RW_InvertY";
@@ -19,6 +20,7 @@ public class WorkshopSettings
     const string KeySfx = "RW_SfxVolume";
     const string KeyAssist = "RW_SnapAssist";
     const string KeyGuided = "RW_GuidedGhost";
+    const string KeyHdGraphics = "RW_HdGraphics";
 
     public float MouseSensitivity { get; private set; } = DefaultSensitivity;
     public bool InvertY { get; private set; } = DefaultInvertY;
@@ -26,6 +28,7 @@ public class WorkshopSettings
     public float SfxVolume { get; private set; } = DefaultSfxVolume;
     public bool AssistMode { get; private set; } = DefaultAssist;
     public bool GuidedGhost { get; private set; } = DefaultGuided;
+    public bool HdGraphics { get; private set; } = DefaultHdGraphics;
 
     public event Action Changed;
 
@@ -37,6 +40,7 @@ public class WorkshopSettings
         SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeySfx, DefaultSfxVolume));
         AssistMode = PlayerPrefs.GetInt(KeyAssist, DefaultAssist ? 1 : 0) != 0;
         GuidedGhost = PlayerPrefs.GetInt(KeyGuided, DefaultGuided ? 1 : 0) != 0;
+        HdGraphics = PlayerPrefs.GetInt(KeyHdGraphics, DefaultHdGraphics ? 1 : 0) != 0;
         Changed?.Invoke();
     }
 
@@ -82,6 +86,13 @@ public class WorkshopSettings
         Changed?.Invoke();
     }
 
+    public void SetHdGraphics(bool value)
+    {
+        HdGraphics = value;
+        PlayerPrefs.SetInt(KeyHdGraphics, value ? 1 : 0);
+        Changed?.Invoke();
+    }
+
     public void ResetDefaults()
     {
         MouseSensitivity = DefaultSensitivity;
@@ -90,6 +101,7 @@ public class WorkshopSettings
         SfxVolume = DefaultSfxVolume;
         AssistMode = DefaultAssist;
         GuidedGhost = DefaultGuided;
+        HdGraphics = DefaultHdGraphics;
         Save();
         Changed?.Invoke();
     }
@@ -102,6 +114,7 @@ public class WorkshopSettings
         PlayerPrefs.SetFloat(KeySfx, SfxVolume);
         PlayerPrefs.SetInt(KeyAssist, AssistMode ? 1 : 0);
         PlayerPrefs.SetInt(KeyGuided, GuidedGhost ? 1 : 0);
+        PlayerPrefs.SetInt(KeyHdGraphics, HdGraphics ? 1 : 0);
         PlayerPrefs.Save();
     }
 }

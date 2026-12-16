@@ -5,18 +5,11 @@
 
         <!-- ==================== TITLE SCREEN ==================== -->
         <ui:VisualElement name="title-screen" class="title-screen">
-            <ui:VisualElement class="title-top-row" picking-mode="Ignore">
-                <ui:VisualElement class="title-badge" picking-mode="Ignore">
-                    <ui:VisualElement class="icon icon-sun" />
-                    <ui:Label text="BIRTHDAY AFTERNOON" class="title-badge-text" />
-                </ui:VisualElement>
-            </ui:VisualElement>
-
             <ui:VisualElement class="title-center-column">
                 <ui:VisualElement class="title-card">
-                    <ui:Label text="SUNLIT MAKER'S BASEMENT" class="title-kicker" />
+                    <ui:Label text="ROBOT SIMULATOR" class="title-kicker" />
                     <ui:Label text="ROBOT WORKSHOP" class="title-main" />
-                    <ui:Label text="Craft, calibrate, and program your starter SO-101 robot arm from your family basement." class="title-subtitle" />
+                    <ui:Label text="Craft and create your robot." class="title-subtitle" />
 
                     <ui:VisualElement class="title-menu-stack">
                         <ui:Button name="btn-title-play" class="btn btn-primary title-btn">
@@ -37,13 +30,6 @@
                         </ui:Button>
                     </ui:VisualElement>
                 </ui:VisualElement>
-            </ui:VisualElement>
-
-            <ui:VisualElement class="title-bottom-row" picking-mode="Ignore">
-                <ui:VisualElement name="title-prompt-pill" class="title-prompt-pill" picking-mode="Ignore">
-                    <ui:Label text="PRESS ENTER OR CLICK PLAY TO BEGIN" class="title-prompt-text" />
-                </ui:VisualElement>
-                <ui:Label text="SO-101 FOLLOWER  ·  v0.2" class="title-version" />
             </ui:VisualElement>
         </ui:VisualElement>
 
@@ -213,7 +199,7 @@
                         <ui:Label text="Workshop Paused" class="modal-title" />
                     </ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Label name="pause-status" text="Sunlit Maker's Basement" class="modal-subtitle" />
+                <ui:Label name="pause-status" text="Robot Workshop" class="modal-subtitle" />
 
                 <ui:VisualElement class="pause-stack">
                     <ui:Button name="btn-pause-resume" text="Resume Workshop" class="btn btn-primary pause-btn" />
@@ -274,8 +260,20 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
 
-                    <!-- Column 2: Workbench Helpers -->
+                    <!-- Column 2: Display & Workbench Helpers -->
                     <ui:VisualElement class="settings-col">
+                        <ui:Label text="DISPLAY &amp; GRAPHICS" class="settings-section-title" />
+
+                        <ui:VisualElement class="setting-row">
+                            <ui:Toggle name="tgl-fullscreen" label="Fullscreen Mode (F11)" class="workshop-toggle" />
+                        </ui:VisualElement>
+
+                        <ui:VisualElement class="setting-row">
+                            <ui:Toggle name="tgl-hd-graphics" label="HD Graphics" value="true" class="workshop-toggle" />
+                            <ui:Label text="Full resolution, soft shadows, and crisp anti-aliasing." class="setting-help" />
+                        </ui:VisualElement>
+
+                        <ui:VisualElement class="divider" />
                         <ui:Label text="ASSEMBLY BENCH" class="settings-section-title" />
 
                         <ui:VisualElement class="setting-row">
@@ -285,12 +283,12 @@
 
                         <ui:VisualElement class="setting-row">
                             <ui:Toggle name="tgl-settings-guided" label="Guided Blueprint Ghost" value="true" class="workshop-toggle" />
-                            <ui:Label text="Shows a translucent green/red target silhouette on the arm while holding a part." class="setting-help" />
+                            <ui:Label text="Shows a translucent green/red target silhouette on the robot while holding a part." class="setting-help" />
                         </ui:VisualElement>
 
                         <ui:VisualElement class="divider" />
                         <ui:Label text="SHORTCUTS" class="settings-section-title" />
-                        <ui:Label text="WASD + Shift: Walk / Run&#10;Space: Jump  ·  C: Crouch&#10;RMB / Wheel: Inspect Zoom&#10;LMB: Pick Up &amp; Snap Part&#10;Q / E: Rotate Held Part 15°&#10;F: Workbench  ·  B/Tab: Blueprint  ·  H: Hint&#10;G: Guide Book  ·  Left / Right: Turn Page" class="setting-help" />
+                        <ui:Label text="WASD + Shift: Walk / Run  ·  Space: Jump  ·  C: Crouch&#10;RMB / Wheel: Zoom  ·  LMB: Pick &amp; Snap  ·  Q / E: Rotate&#10;F: Workbench  ·  B/Tab: Blueprint  ·  H: Hint  ·  G: Guide  ·  F11: Fullscreen" class="setting-help" />
                     </ui:VisualElement>
                 </ui:VisualElement>
 

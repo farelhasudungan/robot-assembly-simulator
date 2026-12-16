@@ -83,7 +83,7 @@ public static class WorkshopEnvironmentBuilder
         }
         sun.name = "Directional Light";
         sun.transform.position = new Vector3(0f, 5f, 4f);
-        sun.transform.rotation = Quaternion.Euler(40f, 162f, 0f);
+        sun.transform.rotation = Quaternion.Euler(48f, 168f, 0f);
         sun.color = WorkshopPalette.SunWarm;
         sun.intensity = 1.90f;
         sun.shadows = LightShadows.Soft;
@@ -111,7 +111,8 @@ public static class WorkshopEnvironmentBuilder
             if (camData == null) camData = mainCamera.gameObject.AddComponent<UniversalAdditionalCameraData>();
             camData.renderPostProcessing = true;
             camData.volumeLayerMask = ~0;
-            camData.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+            camData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            camData.antialiasingQuality = AntialiasingQuality.High;
             EditorUtility.SetDirty(camData);
         }
 
@@ -274,13 +275,23 @@ public static class WorkshopEnvironmentBuilder
         Box(win, "ExteriorWellBase", new Vector3(cx, 2.015f, innerZ + WallThickness + 0.34f),
             new Vector3(w + 0.26f, 0.04f, 0.68f), mats.WallPlaster, false, false);
 
-        // Soft edge-feathered warm afternoon sunbeam slanting diagonally inward from the hopper window
+        // Airtight window pane collider so jumping on the workbench can never clip out the window
+        ColliderVolume(win, "WindowGlassCollider", new Vector3(cx, cy, frameZ), new Vector3(w, h, WallThickness));
+
+        // Soft edge-feathered warm afternoon sunbeam aligned with the Directional Light ray
+        // (top edge anchored in the window opening, bottom streaming down & south into the room).
+        Vector3 sunDir = Quaternion.Euler(48f, 168f, 0f) * Vector3.forward;
+        Vector3 beamUp = -sunDir.normalized;
+        Vector3 beamRight = Vector3.Cross(Vector3.up, sunDir).normalized;
+        Vector3 beamForward = Vector3.Cross(beamRight, beamUp).normalized;
+        const float shaftLen = 2.40f;
+
         GameObject shaft = GameObject.CreatePrimitive(PrimitiveType.Quad);
         shaft.name = "SunbeamShaft";
         shaft.transform.SetParent(win, false);
-        shaft.transform.localPosition = new Vector3(cx + 0.16f, y0 - 0.14f, innerZ - 0.85f);
-        shaft.transform.localRotation = Quaternion.Euler(44f, 166f, 0f);
-        shaft.transform.localScale = new Vector3(w * 0.92f, 2.20f, 1f);
+        shaft.transform.localPosition = new Vector3(cx, cy, innerZ + 0.02f) + sunDir * (shaftLen * 0.48f);
+        shaft.transform.localRotation = Quaternion.LookRotation(beamForward, beamUp);
+        shaft.transform.localScale = new Vector3(w * 0.92f, shaftLen, 1f);
         var sr = shaft.GetComponent<MeshRenderer>();
         sr.sharedMaterial = mats.SunShaft;
         sr.shadowCastingMode = ShadowCastingMode.Off;
@@ -369,7 +380,7 @@ public static class WorkshopEnvironmentBuilder
         float midX = (MinX + MaxX) * 0.5f;
         float midZ = (MinZ + MaxZ) * 0.5f;
 
-        Box(ceil, "CeilingSlab", new Vector3(midX, RoomHeight + 0.08f, midZ), new Vector3(width, 0.16f, depth), mats.CeilingPlaster, false);
+        Box(ceil, "CeilingSlab", new Vector3(midX, RoomHeight + 0.08f, midZ), new Vector3(width, 0.16f, depth), mats.CeilingPlaster, true);
 
         float[] beamZs = { -2.45f, -1.10f, 0.25f, 1.48f };
         for (int i = 0; i < beamZs.Length; i++)
@@ -517,10 +528,6 @@ public static class WorkshopEnvironmentBuilder
         spot.spotAngle = 88f;
         spot.innerSpotAngle = 46f;
         spot.shadows = LightShadows.None;
-
-        // Cozy Birthday Gift Box (with 4-loop bow & standing card facing the player!) at back-left corner
-        SpawnModel("SM_BirthdayGiftBox", dress, "BirthdayKitBox",
-            new Vector3(center.x - 0.57f, TableSurfaceY, center.z + 0.34f), Quaternion.Euler(0f, -20f, 0f), Vector3.one * 0.92f);
 
         // Compact Soldering Station tucked neatly along the back edge with front dial facing South!
         SpawnModel("SM_SolderingStation", dress, "SolderingStation",

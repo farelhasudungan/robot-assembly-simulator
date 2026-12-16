@@ -132,12 +132,11 @@ public class GameStateManager : MonoBehaviour
     void CacheCameraLocalPose()
     {
         if (cachedCamLocal || mainCamera == null || player == null) return;
-        if (mainCamera.transform.parent == player.transform)
-        {
-            playerCamLocalPos = mainCamera.transform.localPosition;
-            playerCamLocalRot = mainCamera.transform.localRotation;
-            cachedCamLocal = true;
-        }
+        // Always anchor the first-person camera centered on the player's CharacterController axis (x=0, z=0)
+        // so an accidental scene offset can never push the camera outside the capsule into a wall.
+        playerCamLocalPos = new Vector3(0f, player.standingEyeHeight, 0f);
+        playerCamLocalRot = Quaternion.identity;
+        cachedCamLocal = true;
     }
 
     void UpdateTitleCamera(float dt)
@@ -160,7 +159,8 @@ public class GameStateManager : MonoBehaviour
         if (mainCamera == null || player == null) return;
         if (mainCamera.transform.parent != player.transform)
             mainCamera.transform.SetParent(player.transform, false);
-        mainCamera.transform.localPosition = playerCamLocalPos;
+        float eyeY = player.IsCrouching ? player.crouchEyeHeight : player.standingEyeHeight;
+        mainCamera.transform.localPosition = new Vector3(0f, eyeY, 0f);
         mainCamera.transform.localRotation = playerCamLocalRot;
     }
 
