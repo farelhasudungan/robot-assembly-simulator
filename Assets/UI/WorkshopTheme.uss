@@ -1305,6 +1305,113 @@
 }
 
 /* ==========================================================================
+   About Modal (Title screen): problem, solution and team
+   ========================================================================== */
+
+.about-card {
+    width: 1120px;
+    max-width: 94%;
+    max-height: 88%;
+    padding: 28px 32px;
+    flex-direction: column;
+}
+
+.about-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.about-columns {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.about-col {
+    flex-direction: column;
+    background-color: var(--paper-alt);
+    border-radius: var(--radius-md);
+    border-width: 1px;
+    border-color: var(--border-ink);
+    padding: 18px 20px;
+}
+
+.about-col-story {
+    width: 55%;
+}
+
+.about-col-team {
+    width: 43%;
+}
+
+.about-text {
+    font-size: var(--fs-body);
+    color: var(--ink);
+    white-space: normal;
+    margin-bottom: 4px;
+}
+
+.about-feature-list {
+    margin-top: 8px;
+}
+
+.about-bullet {
+    font-size: 15px;
+    color: var(--ink-soft);
+    white-space: normal;
+    margin-bottom: 3px;
+}
+
+.about-member {
+    background-color: var(--paper);
+    border-radius: var(--radius-sm);
+    border-width: 1px;
+    border-left-width: 4px;
+    border-color: var(--border-ink);
+    border-left-color: var(--amber-dark);
+    padding: 10px 14px;
+    margin-bottom: 10px;
+}
+
+.about-member-last {
+    margin-bottom: 0;
+}
+
+.about-member-name {
+    font-size: var(--fs-label);
+    color: var(--ink);
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.about-member-meta {
+    font-size: 13px;
+    color: var(--terracotta);
+    -unity-font-style: bold;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.about-member-tasks {
+    font-size: 14px;
+    color: var(--ink-soft);
+    white-space: normal;
+}
+
+.about-credit {
+    flex-direction: column;
+    flex-shrink: 1;
+    margin-right: 16px;
+}
+
+.about-credit-text {
+    font-size: 13px;
+    color: var(--ink-muted);
+    white-space: normal;
+}
+
+/* ==========================================================================
    Assembly Guide Book Modal (open book: contents left, chapter right)
    ========================================================================== */
 
