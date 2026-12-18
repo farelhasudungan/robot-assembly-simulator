@@ -25,6 +25,10 @@
                             <ui:VisualElement class="icon icon-gear btn-icon" />
                             <ui:Label text="Settings" />
                         </ui:Button>
+                        <ui:Button name="btn-title-about" class="btn title-btn">
+                            <ui:VisualElement class="icon icon-lightbulb btn-icon" />
+                            <ui:Label text="About" />
+                        </ui:Button>
                         <ui:Button name="btn-title-quit" class="btn title-btn title-btn-last">
                             <ui:Label text="Quit" />
                         </ui:Button>
@@ -295,6 +299,73 @@
                 <ui:VisualElement class="modal-footer-row">
                     <ui:Button name="btn-settings-defaults" text="Reset Defaults" class="btn" />
                     <ui:Button name="btn-settings-back" text="Done" class="btn btn-primary" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ==================== ABOUT MODAL (Title screen) ==================== -->
+        <!-- Project background for the final report: the problem, our solution, and the team. -->
+        <ui:VisualElement name="about-modal" class="modal-scrim hidden">
+            <ui:VisualElement class="paper-card about-card">
+                <ui:VisualElement class="modal-header">
+                    <ui:VisualElement class="modal-title-group">
+                        <ui:VisualElement class="icon icon-lg icon-robot" />
+                        <ui:Label text="About Robot Workshop" class="modal-title" />
+                    </ui:VisualElement>
+                    <ui:Label text="ESC TO CLOSE" class="caption-upper" />
+                </ui:VisualElement>
+                <ui:Label text="Robot Assembly Simulator: a robot workshop simulation for robotics education, built with Unity 3D." class="modal-subtitle" />
+
+                <ui:ScrollView name="about-scroll" class="about-scroll blueprint-scroll">
+                    <ui:VisualElement class="about-columns">
+                        <!-- Left: problem and solution -->
+                        <ui:VisualElement class="about-col about-col-story">
+                            <ui:Label text="THE PROBLEM" class="settings-section-title" />
+                            <ui:Label text="Robotics is a great way to get children interested in science and engineering, but getting started is hard. Real robot kits with servos, motor drivers and circuit boards are expensive, parts can break or be connected the wrong way, and most schools do not have a robotics lab. Without hands-on practice, ideas such as joints, sensors and how one part depends on another stay abstract." class="about-text" />
+
+                            <ui:VisualElement class="divider" />
+                            <ui:Label text="OUR SOLUTION" class="settings-section-title" />
+                            <ui:Label text="Robot Workshop is a free 3D robot workshop that runs on Windows and in a web browser. Players build two real open-source robots, the SO-101 robot arm and a line follower, part by part. Once a robot is built, they test it: move the arm joint by joint, or let the line follower drive on a track they design themselves. Children learn by building and testing, with no cost and nothing to break." class="about-text" />
+                            <ui:VisualElement class="about-feature-list">
+                                <ui:Label text="•  Pick, rotate and snap every part, with hints and a guide ghost" class="about-bullet" />
+                                <ui:Label text="•  Guide Book with a picture and explanation of every part" class="about-bullet" />
+                                <ui:Label text="•  Joint Test Bench to move the finished robot arm" class="about-bullet" />
+                                <ui:Label text="•  Track editor and live run mode for the line follower" class="about-bullet" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <!-- Right: the team -->
+                        <ui:VisualElement class="about-col about-col-team">
+                            <ui:Label text="THE TEAM  ·  CLASS E, GROUP 2" class="settings-section-title" />
+
+                            <ui:VisualElement class="about-member">
+                                <ui:Label text="Farrel Hasudungan Immanuel Limbong" class="about-member-name" />
+                                <ui:Label text="5025241016  ·  @farelhasudungan" class="about-member-meta" />
+                                <ui:Label text="SO-101 robot arm model and assembly, title screen and menus, settings, first-person movement and camera (walk, sprint, jump, crouch, zoom)." class="about-member-tasks" />
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="about-member">
+                                <ui:Label text="Riyan Fadli Amazzadin" class="about-member-name" />
+                                <ui:Label text="5025241068  ·  @shikajiko" class="about-member-meta" />
+                                <ui:Label text="Line follower robot and track, line follower assembly, track editor, and line follower run mode with sensor simulation. Co-built the robot arm assembly." class="about-member-tasks" />
+                            </ui:VisualElement>
+
+                            <ui:VisualElement class="about-member about-member-last">
+                                <ui:Label text="Raditya Zhafran Pranuja" class="about-member-name" />
+                                <ui:Label text="5025241120  ·  @rdtzaa" class="about-member-meta" />
+                                <ui:Label text="Assembly Guide Book for both robots, with a rendered picture and explanation of every part, and this About page." class="about-member-tasks" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:ScrollView>
+
+                <ui:VisualElement class="divider" />
+                <ui:VisualElement class="modal-footer-row">
+                    <ui:VisualElement class="about-credit">
+                        <ui:Label text="Computer Graphics Final Project  ·  Department of Informatics, Institut Teknologi Sepuluh Nopember, Surabaya 2026" class="about-credit-text" />
+                        <ui:Label text="Lecturer: Wijayanti Nurul Khotimah, S.Kom., M.Sc., Ph.D.  ·  github.com/farelhasudungan/robot-assembly-simulator" class="about-credit-text" />
+                    </ui:VisualElement>
+                    <ui:Button name="btn-about-close" text="Close" class="btn btn-primary btn-no-shrink" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

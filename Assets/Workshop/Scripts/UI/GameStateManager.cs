@@ -16,7 +16,8 @@ public enum WorkshopModal
     Settings = 2,
     Guide = 3,
     TrackEditor = 4,
-    LineFollowerRun = 5
+    LineFollowerRun = 5,
+    About = 6
 }
 
 // Single-owner state machine for the Robot Workshop game shell:
@@ -225,11 +226,11 @@ public class GameStateManager : MonoBehaviour
         if (fading || modal == WorkshopModal.None) return;
         if (controller != null && controller.IsHolding) controller.CancelHold();
 
-        if (modal == WorkshopModal.Settings)
+        if (modal == WorkshopModal.Settings || modal == WorkshopModal.About)
         {
-            // Remember whether Settings was opened from Title or Pause so Back returns cleanly.
+            // Remember whether Settings / About was opened from Title or Pause so Back returns cleanly.
             modalReturnState = State == WorkshopGameState.Title ? WorkshopGameState.Title : WorkshopGameState.Paused;
-            ApplyStateImmediate(modalReturnState, WorkshopModal.Settings, false);
+            ApplyStateImmediate(modalReturnState, modal, false);
         }
         else
         {

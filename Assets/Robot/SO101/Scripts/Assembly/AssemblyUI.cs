@@ -44,6 +44,7 @@ public class AssemblyUI : MonoBehaviour
     VisualElement catalogModal;
     VisualElement pauseModal;
     VisualElement settingsModal;
+    VisualElement aboutModal;
     VisualElement guideModal;
     VisualElement fadeOverlay;
 
@@ -51,6 +52,8 @@ public class AssemblyUI : MonoBehaviour
     Button btnTitlePlay;
     Button btnTitleContinue;
     Button btnTitleSettings;
+    Button btnTitleAbout;
+    Button btnAboutClose;
     Button btnTitleQuit;
 
     // HUD status bar
@@ -350,6 +353,7 @@ public class AssemblyUI : MonoBehaviour
         catalogModal = root.Q<VisualElement>("catalog-modal");
         pauseModal = root.Q<VisualElement>("pause-modal");
         settingsModal = root.Q<VisualElement>("settings-modal");
+        aboutModal = root.Q<VisualElement>("about-modal");
         guideModal = root.Q<VisualElement>("guide-modal");
         fadeOverlay = root.Q<VisualElement>("fade-overlay");
 
@@ -357,11 +361,15 @@ public class AssemblyUI : MonoBehaviour
         btnTitlePlay = root.Q<Button>("btn-title-play");
         btnTitleContinue = root.Q<Button>("btn-title-continue");
         btnTitleSettings = root.Q<Button>("btn-title-settings");
+        btnTitleAbout = root.Q<Button>("btn-title-about");
+        btnAboutClose = root.Q<Button>("btn-about-close");
         btnTitleQuit = root.Q<Button>("btn-title-quit");
 
         if (btnTitlePlay != null) btnTitlePlay.clicked += () => { PlayUiSound("open"); gameState?.StartWorkshop(); };
         if (btnTitleContinue != null) btnTitleContinue.SetEnabled(false); // Enabled in Milestone 5 once save slots land.
         if (btnTitleSettings != null) btnTitleSettings.clicked += () => { PlayUiSound("open"); gameState?.OpenModal(WorkshopModal.Settings); };
+        if (btnTitleAbout != null) btnTitleAbout.clicked += () => { PlayUiSound("open"); gameState?.OpenModal(WorkshopModal.About); };
+        if (btnAboutClose != null) btnAboutClose.clicked += () => { PlayUiSound("close"); gameState?.CloseModal(); };
         if (btnTitleQuit != null) btnTitleQuit.clicked += () => { PlayUiSound("click"); gameState?.QuitGame(); };
 
         // Status Bar
@@ -869,7 +877,8 @@ public class AssemblyUI : MonoBehaviour
         bool showSettings = modal == WorkshopModal.Settings;
         bool showCatalog = modal == WorkshopModal.Catalog;
         bool showGuide = modal == WorkshopModal.Guide;
-        bool showPause = state == WorkshopGameState.Paused && !showSettings;
+        bool showAbout = modal == WorkshopModal.About;
+        bool showPause = state == WorkshopGameState.Paused && !showSettings && !showAbout;
         bool showHud = !onTitle;
 
         SetVisible(titleScreen, onTitle);
@@ -878,10 +887,12 @@ public class AssemblyUI : MonoBehaviour
         SetVisible(pauseModal, showPause);
         SetVisible(settingsModal, showSettings);
         SetVisible(guideModal, showGuide);
+        SetVisible(aboutModal, showAbout);
 
         // Keep keyboard/gamepad focus cleanly anchored on the topmost modal, and BLUR focus when
         // entering Playing so Space (Jump) never activates a hidden Title/Pause button!
         if (showSettings) btnSettingsBack?.Focus();
+        else if (showAbout) btnAboutClose?.Focus();
         else if (showCatalog) FocusFirstCatalogButton();
         else if (showPause) btnPauseResume?.Focus();
         else if (onTitle) btnTitlePlay?.Focus();
